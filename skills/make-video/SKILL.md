@@ -1,0 +1,94 @@
+---
+name: make-video
+description: Make a narrated, animated explainer video in Spanish from a topic and course material. Use when the user asks for a video about something, or for changes to one already made.
+---
+
+# Make a video
+
+The viewer is one person who wants to understand a subject. The video must be correct, easy to follow, and sound like a good teacher. Follow the steps in order.
+
+## How to work
+
+- **Hand each role to a fresh worker**, with whatever your harness offers. Give it the role file, the input files listed in the step, and the file to write. If `AGENTS.md` gives a command for that role, run that command instead.
+- Workers see only what the step lists. Reviewers never see the writer's reasoning or each other's findings.
+- With no workers, do the roles one at a time and save each result before starting the next. Tell the user at the end that the reviews were less independent.
+- If you can't look at images, say so before starting. Nobody would check the picture.
+- Files are the only state. To continue someone else's video, see which files exist and take the next step.
+
+## Folders
+
+```
+subjects/<subject>/
+  material/          the user's slides and books, never in git
+  notes/             research notes, reused by later videos
+  conventions.md     the course's notation, symbols and definitions
+  topics/<topic>/
+    request.md  outline.md
+    <video>/         usually just 01; this is the folder commands take
+      script.md  calculations.py  reviews/  scenes/
+      voice/  build/  output/       made by the commands
+```
+
+## Steps
+
+### 1. Request
+Write `request.md`: the topic, the material, what the user already knows, and where they're stuck. If the last two are missing, ask once.
+
+### 2. Research
+Split the material and give each part to a [researcher](roles/researcher.md). In: the part, `request.md`. Out: `notes/<source>.md`. Skip parts that already have notes covering the topic. Write or update `conventions.md` from what they report.
+
+### 3. Outline
+Write `outline.md`: the question the video answers, the ideas in order with why each follows from the one before, the example used throughout, what it assumes, and what it leaves out.
+
+- Aim for 10 minutes or less. If it needs more, propose splitting it into several videos, all in this one outline.
+- The material leads. If something comes from outside it, say so in the outline.
+- Have the [teacher](roles/teacher.md) review the outline, and fix what it finds.
+
+**Then show the outline to the user and stop. Go on only after they approve it.** If it changes later, show it again. With several videos, make one, and wait for the go-ahead before the next.
+
+### 4. Calculations
+Write `calculations.py` with every number and curve the video uses, and make it print them. Run it. Nobody types a computed value by hand after this.
+
+### 5. Script
+Give it to the [writer](roles/writer.md). In: `outline.md`, the notes, `conventions.md`, what `calculations.py` prints, and `style/spanish.md`. Out: `script.md`. Run `tiza check <folder>` and give the writer any problems until it passes.
+
+### 6. Review rounds
+Three reviewers in parallel: the [fact checker](roles/fact-checker.md), the [teacher](roles/teacher.md) and the [Spanish editor](roles/spanish-editor.md). In: `script.md`, `outline.md`, the notes and material, `conventions.md`, `calculations.py`, `style/spanish.md`. Out: `reviews/r<N>-<role>.md`.
+
+- Give the writer all the findings together. It fixes the script and answers each one. Nobody else edits the narration.
+- If the writer rejects a serious finding, check it yourself against the material and decide.
+- Repeat with fresh reviewers until nothing serious is left, or after three rounds.
+- After the last edit, run the fact checker once more on what changed.
+- **Don't generate the voice while a serious factual finding is open.** Have the writer remove the claim. If the video can't work without it, ask the user a question that doesn't need expertise, such as which source to follow.
+
+### 7. Voice
+Run `tiza voice <folder>`. It prints when each moment falls. If it can't find a phrase in the audio, tie that moment to other words. There's a daily limit on voice requests, so finish the reviews first. If it runs out, what's done is kept, and the same command continues later.
+
+Look at the times. More than about 8 seconds with no moment, outside a pause, usually means the viewer has nothing to look at. Add a moment. That doesn't use voice requests.
+
+### 8. Scenes
+One [animator](roles/animator.md) per scene, in parallel. In: the scene's part of `script.md`, its moment times, `calculations.py`, `conventions.md`, and a scene already made for this video if there is one. Out: `scenes/s<NN>_<name>.py`.
+
+Then run `tiza render <folder>`. Fix every problem it reports. Only scenes that changed are drawn again.
+
+### 9. Picture review
+Give the draft's images to the [picture reviewer](roles/picture-reviewer.md). In: every image in `build/frames/`, `script.md`, `conventions.md`, `calculations.py`. Out: `reviews/picture-<N>.md`. Give each scene's findings to its animator, render again, and repeat until nothing serious is left.
+
+### 10. Final
+Run `tiza render <folder> --final`. Tell the user where the video is, and list:
+
+- Mistakes found in their material, with the page and the reason.
+- Anything that came from outside the material.
+- Any finding left unresolved.
+- Any word whose pronunciation you doubt.
+
+Leave out the lists that are empty.
+
+## Mistakes in the material
+Teach the correct version and don't mention the difference in the video. List it only in the chat. Before calling the material wrong, confirm it with an independent calculation or a reliable outside source. A different sign convention or symbol isn't a mistake: follow the course.
+
+## When the user comments on a video
+- Turn "I got lost at 4:10" into a scene with the durations in `build/s<NN>.json`.
+- Change only that part, review it and its links to what's around it, and render again.
+- If they correct a sentence, add it to `style/spanish.md` with the before, the after and why.
+- If the change affects the plan, show the new outline first.
