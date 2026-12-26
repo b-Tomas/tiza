@@ -23,3 +23,4 @@ build-backend = "uv_build"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["slow: draws real scenes or runs speech recognition"]
+filterwarnings = ["ignore:.audioop. is deprecated"]

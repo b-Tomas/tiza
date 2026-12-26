@@ -8,8 +8,8 @@ from pathlib import Path
 from tiza.project import UserError, load_settings
 
 SCENE = re.compile(r"# Escena (\d+) [—–-] (\S.*)")
-MOMENT = re.compile(r"- «(.+?)» → `([^`]+)`: \S")
-PAUSE = re.compile(r"- pausa (\d+(?:[.,]\d+)?) → `([^`]+)`: \S")
+MOMENT = re.compile(r"- «(.+?)» → `([\w-]+)`: \S")
+PAUSE = re.compile(r"- pausa (\d+(?:[.,]\d+)?) → `([\w-]+)`: \S")
 FORBIDDEN = re.compile(r"[;—–]|(?<!\d):|:(?!\d)")
 
 

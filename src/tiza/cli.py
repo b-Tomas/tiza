@@ -27,6 +27,15 @@ def voice(args: argparse.Namespace) -> None:
             print(f"  {seconds:6.2f}  {name}")
 
 
+def render(args: argparse.Namespace) -> None:
+    from tiza.render import render  # loads Manim, which is slow
+
+    result = render(args.folder, final=args.final, silent=args.silent)
+    print(result.path)
+    for problem in result.problems:
+        print(f"problem: {problem}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="tiza", description="Make narrated, animated videos.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -37,6 +46,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("folder", type=Path)
     p.add_argument("--silent", action="store_true", help="use silence instead of the real voice")
     p.set_defaults(run=voice)
+    p = commands.add_parser("render", help="draw what changed and make the video; a draft unless --final")
+    p.add_argument("folder", type=Path)
+    p.add_argument("--final", action="store_true", help="full quality; refuses if a scene has problems")
+    p.add_argument("--silent", action="store_true", help="use silence instead of the real voice")
+    p.set_defaults(run=render)
     args = parser.parse_args(argv)
     try:
         args.run(args)
