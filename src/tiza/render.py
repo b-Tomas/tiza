@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from tiza import draw, scene
-from tiza.project import UserError, load_settings
+from tiza.project import UserError, drawing_env, load_settings
 from tiza.script import Scene, parse_script
 from tiza.timing import RATE, Timeline, decode
 from tiza.voice import Silent, get_source, voice_video
@@ -47,11 +47,11 @@ def render(folder: Path, final: bool = False, silent: bool = False) -> Result:
 
     def run(item: tuple[Scene, Path, Timeline]) -> tuple[Path, list[str]] | UserError:
         try:
-            return _clip(clips, *item, quality, settings["root"])
+            return _clip(clips, *item, quality)
         except UserError as e:
             return e
 
-    with ThreadPoolExecutor(settings["render"]["parallel"]) as pool:
+    with ThreadPoolExecutor(min(settings["render"]["parallel"], os.cpu_count() or 1)) as pool:
         results = list(pool.map(run, zip(scenes, files, timelines)))
     if failed := [str(r) for r in results if isinstance(r, UserError)]:
         raise UserError("\n".join(failed))
@@ -78,7 +78,7 @@ def _scene_files(folder: Path, scenes: list[Scene]) -> list[Path]:
     return files
 
 
-def _clip(clips: Path, s: Scene, file: Path, t: Timeline, quality: dict, root: Path) -> tuple[Path, list[str]]:
+def _clip(clips: Path, s: Scene, file: Path, t: Timeline, quality: dict) -> tuple[Path, list[str]]:
     """Return the scene's clip and its problems, drawing it only if something it depends on changed."""
     shared = sorted(file.parent.parent.glob("*.py"))  # calculations.py and drawings.py
     parts = [
@@ -98,7 +98,7 @@ def _clip(clips: Path, s: Scene, file: Path, t: Timeline, quality: dict, root: P
         job.write_text(json.dumps({**quality, **paths, "timeline": timeline}))
         try:
             done = subprocess.run(
-                [*DRAW, str(job)], capture_output=True, text=True, timeout=SCENE_LIMIT_S, env=_environment(root)
+                [*DRAW, str(job)], capture_output=True, text=True, timeout=SCENE_LIMIT_S, env=drawing_env()
             )
         except subprocess.TimeoutExpired:
             raise UserError(f"{file.stem}: stopped after {SCENE_LIMIT_S} s without finishing") from None
@@ -107,15 +107,6 @@ def _clip(clips: Path, s: Scene, file: Path, t: Timeline, quality: dict, root: P
         new_clip.rename(clip)
         new_report.rename(report)
     return clip, json.loads(report.read_text())
-
-
-def _environment(root: Path) -> dict[str, str]:
-    """Libraries in .local-lib, if any, come first. See AGENTS.md."""
-    local = root / ".local-lib"
-    if not local.exists():
-        return dict(os.environ)
-    rest = os.environ.get("LD_LIBRARY_PATH")
-    return {**os.environ, "LD_LIBRARY_PATH": f"{local}:{rest}" if rest else str(local)}
 
 
 def image_times(t: Timeline) -> dict[str, float]:

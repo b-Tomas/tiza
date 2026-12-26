@@ -1,0 +1,88 @@
+# Tiza
+
+Tiza turns your course material into a short narrated, animated video that explains one topic. You point an AI agent at a folder with your slides or book chapters. It reads them, writes a script, has it reviewed, and draws the animations in sync with the voice.
+
+**The videos are in Spanish** for now, with an Argentine voice.
+
+<!-- demo video: drag calefaccion-01.mp4 here in GitHub's web editor, and delete the image below -->
+![The end of the demo video: a heated room, its temperature curve, and the equation that explains why it stops warming](docs/demo.png)
+
+The [demo](examples/calefaccion) explains why a heated room warms more and more slowly and then stops. Its only source is a [one-page handout](examples/calefaccion/handout.md) with a wrong sign in its main equation, put there on purpose. The agents found it, checked it with a calculation, and taught the right version.
+
+## Get started
+
+Open your AI agent in the folder that has your material, and paste this:
+
+> Use https://github.com/b-Tomas/tiza to make an explainer video about **[topic]** from the material in this folder.
+
+It installs Tiza if you don't have it, and asks what you already know and where you're stuck. Then it shows you an outline, and starts writing only after you approve it. Everything it makes goes in a new `tiza` folder, and your files stay as they are.
+
+The agent has to be able to run commands and look at images. It works best if it can also start other agents, so that whoever reviews the script isn't the one who wrote it.
+
+## How it works
+
+1. **Research.** Agents take notes from your material, with the page each fact came from.
+2. **Outline.** You approve it, or ask for changes.
+3. **Script.** One agent writes it. Others check the facts, whether a student would follow it, and whether the Spanish sounds natural, for up to three rounds.
+4. **Voice.** Google's Gemini reads it aloud, and Tiza finds when each word is said.
+5. **Animation.** Each drawing is tied to words in the script, so it appears when they're said. It's all drawn with [Manim](https://www.manim.community).
+6. **Picture review.** Another agent looks at images of every moment and sends back what's wrong.
+
+If the material has a mistake, the video teaches the correct version and the agent tells you about it.
+
+## What to expect
+
+- **It uses a lot of tokens.** In the one-minute demo, one animator and two picture reviewers used about 600,000 between them, and there were several more agents.
+- **The free voice allows 10 requests a day.** Each scene takes one, so a ten-minute video fits in a day.
+- **The longest video made so far is the 74-second demo.**
+- **The agent can get things wrong.** The reviews catch a lot, but don't use a video as your only source.
+
+## Requirements
+
+Linux, [uv](https://docs.astral.sh/uv/), ffmpeg, LaTeX with dvisvgm, the Noto Sans font, and what's needed to build Manim's drawing libraries.
+
+Ubuntu:
+
+```
+sudo apt install build-essential pkg-config libcairo2-dev libpango1.0-dev ffmpeg texlive-latex-extra dvisvgm fonts-noto-core
+```
+
+Arch:
+
+```
+sudo pacman -S --needed base-devel cairo pango ffmpeg texlive-latexextra dvisvgm noto-fonts
+```
+
+Then install Tiza and see what's still missing:
+
+```
+uv tool install git+https://github.com/b-Tomas/tiza
+tiza doctor
+```
+
+The voice needs a free [Gemini API key](https://aistudio.google.com/apikey). Put it in `~/.config/tiza/.env`:
+
+```
+GEMINI_API_KEY=your-key
+```
+
+The first video also downloads a speech recognition model of about 500 MB, which runs on your computer.
+
+## If you're an agent
+
+1. Run `tiza doctor`. If the command doesn't exist, ask the user before installing it as shown above. To update it, run `uv tool upgrade tiza`.
+2. Read the file it prints after `instructions:`, and follow it from the user's folder. Don't clone this repository to make a video.
+
+## Your preferences
+
+These files go in `~/.config/tiza/` and apply to all your videos. They're all optional.
+
+| File | What it's for |
+|---|---|
+| `tiza.toml` | Change a [setting](src/tiza/defaults.toml), such as the voice or the video encoder |
+| `spanish.md` | Your corrections to how the narration sounds. The agent adds them when you correct a sentence |
+| `roles.md` | Commands that run a role, such as the writer, on another model |
+
+## License
+
+[MIT](LICENSE)

@@ -2,6 +2,7 @@
 name = "tiza"
 version = "0.1.0"
 description = "Narrated, animated explainer videos from a topic and your course material."
+readme = "README.md"
 license = "MIT"
 requires-python = "==3.12.*"
 dependencies = [

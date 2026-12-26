@@ -5,7 +5,7 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
-from tiza.project import UserError, load_settings
+from tiza.project import SKILL, UserError
 
 SCENE = re.compile(r"# Escena (\d+) [—–-] (\S.*)")
 MOMENT = re.compile(r"- «(.+?)» → `([\w-]+)`: \S")
@@ -161,8 +161,7 @@ def _check_language(line: str, n: int, banned: list[str], problems: list[str]) -
 
 
 def _banned_phrases() -> list[str]:
-    file = load_settings()["root"] / "style/banned-es.txt"
-    return [x.strip() for x in file.read_text().splitlines() if x.strip()] if file.exists() else []
+    return [x.strip() for x in (SKILL / "banned-es.txt").read_text().splitlines() if x.strip()]
 
 
 def _plain(text: str) -> str:

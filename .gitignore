@@ -1,13 +1,9 @@
 # secrets
 .env
 
-# course material: may be copyrighted
-subjects/*/material/
-
 # generated
 build/
 output/
-.local-lib/
 .venv/
 __pycache__/
 .pytest_cache/

@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from tiza.project import UserError, load_settings
+from tiza.project import SKILL, UserError, config_dir, load_settings
 from tiza.script import parse_script
 from tiza.voice import Silent, get_source, voice_video
 
@@ -36,6 +36,19 @@ def render(args: argparse.Namespace) -> None:
         print(f"problem: {problem}")
 
 
+def doctor(args: argparse.Namespace) -> None:
+    from tiza.doctor import find_problems  # loads Manim's font library
+
+    problems = find_problems()
+    for problem in problems:
+        print(f"missing: {problem}")
+    print(f"instructions: {SKILL / 'SKILL.md'}")
+    print(f"your settings: {config_dir()}")
+    if problems:
+        raise UserError("how to install each one: https://github.com/b-Tomas/tiza#requirements")
+    print("ready")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="tiza", description="Make narrated, animated videos.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -51,6 +64,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--final", action="store_true", help="full quality; refuses if a scene has problems")
     p.add_argument("--silent", action="store_true", help="use silence instead of the real voice")
     p.set_defaults(run=render)
+    p = commands.add_parser("doctor", help="say what this machine still needs, and where the instructions are")
+    p.set_defaults(run=doctor)
     args = parser.parse_args(argv)
     try:
         args.run(args)

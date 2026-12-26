@@ -1,6 +1,6 @@
 # Notas: handout.md (Apunte 1: Temperatura de una habitación)
 
-Material leído: `material/handout.md`, completo (una página).
+Material leído: `handout.md`, completo (una página).
 
 ## Notación
 

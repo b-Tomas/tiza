@@ -7,9 +7,16 @@ description: Make a narrated, animated explainer video in Spanish from a topic a
 
 The viewer is one person who wants to understand a subject. The video must be correct, easy to follow, and sound like a good teacher. Follow the steps in order.
 
+**Before anything else, run `tiza doctor`.** It says what this computer still needs. Help the user install what's missing, and ask before installing anything yourself. If only the voice key is missing, you can start without it: it's needed in step 7. Never ask for the key in the chat. Tell the user which file it goes in.
+
+This folder comes with Tiza. Read it, but don't change it. The user's own files are in the settings folder that `tiza doctor` prints, and all of them are optional:
+
+- `roles.md`: commands that run some roles on another model.
+- `spanish.md`: the user's corrections to the Spanish. They win over [spanish.md](spanish.md).
+
 ## How to work
 
-- **Hand each role to a fresh worker**, with whatever your harness offers. Give it the role file, the input files listed in the step, and the file to write. If `AGENTS.md` gives a command for that role, run that command instead.
+- **Hand each role to a fresh worker**, with whatever your harness offers. Give it the role file, the input files listed in the step, and the file to write. If the user's `roles.md` gives a command for that role, run that command instead.
 - Workers see only what the step lists. Reviewers never see the writer's reasoning or each other's findings.
 - With no workers, do the roles one at a time and save each result before starting the next. Tell the user at the end that the reviews were less independent.
 - If you can't look at images, say so before starting. Nobody would check the picture.
@@ -17,17 +24,22 @@ The viewer is one person who wants to understand a subject. The video must be co
 
 ## Folders
 
+Work in the folder that has the user's material, such as slides and books. Everything you make goes in a `tiza` folder inside it. Never change, move or copy the material.
+
 ```
-subjects/<subject>/
-  material/          the user's slides and books, never in git
-  notes/             research notes, reused by later videos
-  conventions.md     the course's notation, symbols and definitions
-  topics/<topic>/
-    request.md  outline.md
-    <video>/         usually just 01; this is the folder commands take
-      script.md  calculations.py  drawings.py  reviews/  scenes/
-      voice/  build/  output/       made by the commands
+<the user's folder>/
+  slides.pdf  book.pdf  ...
+  tiza/
+    notes/             research notes, reused by later videos
+    conventions.md     the course's notation, symbols and definitions
+    <topic>/
+      request.md  outline.md
+      <video>/         usually just 01; this is the folder commands take
+        script.md  calculations.py  drawings.py  reviews/  scenes/
+        voice/  build/  output/       made by the commands
 ```
+
+If `tiza/` already exists, read what's there first and reuse the notes and conventions.
 
 ## Steps
 
@@ -47,13 +59,13 @@ Write `outline.md`: the question the video answers, the ideas in order with why 
 **Then show the outline to the user and stop. Go on only after they approve it.** If it changes later, show it again. With several videos, make one, and wait for the go-ahead before the next.
 
 ### 4. Calculations
-Write `calculations.py` with every number and curve the video uses, and make it print them. Run it. Nobody types a computed value by hand after this.
+Write `calculations.py` with every number and curve the video uses, and make it print them. Run it with `uv run --no-project --with numpy calculations.py`. Nobody types a computed value by hand after this.
 
 ### 5. Script
-Give it to the [writer](roles/writer.md). In: `outline.md`, the notes, `conventions.md`, what `calculations.py` prints, and `style/spanish.md`. Out: `script.md`. Run `tiza check <folder>` and give the writer any problems until it passes.
+Give it to the [writer](roles/writer.md). In: `outline.md`, the notes, `conventions.md`, what `calculations.py` prints, [spanish.md](spanish.md) and the user's own `spanish.md`. Out: `script.md`. Run `tiza check <folder>` and give the writer any problems until it passes.
 
 ### 6. Review rounds
-Three reviewers in parallel: the [fact checker](roles/fact-checker.md), the [teacher](roles/teacher.md) and the [Spanish editor](roles/spanish-editor.md). In: `script.md`, `outline.md`, the notes and material, `conventions.md`, `calculations.py`, `style/spanish.md`. Out: `reviews/r<N>-<role>.md`.
+Three reviewers in parallel: the [fact checker](roles/fact-checker.md), the [teacher](roles/teacher.md) and the [Spanish editor](roles/spanish-editor.md). In: `script.md`, `outline.md`, the notes and material, `conventions.md`, `calculations.py`, both `spanish.md` files. Out: `reviews/r<N>-<role>.md`.
 
 - Give the writer all the findings together. It fixes the script and answers each one. What follows `=== ANSWERS ===` in its reply goes in `reviews/r<N>-answers.md`, not in `script.md`. Nobody else edits the narration.
 - If the writer rejects a serious finding, check it yourself against the material and decide.
@@ -95,5 +107,5 @@ Teach the correct version and don't mention the difference in the video. List it
 ## When the user comments on a video
 - Turn "I got lost at 4:10" into a scene with the durations in `build/s<NN>.json`.
 - Change only that part, review it and its links to what's around it, and render again.
-- If they correct a sentence, add it to `style/spanish.md` with the before, the after and why.
+- If they correct a sentence, add it to the user's own `spanish.md`, in the settings folder, with the before, the after and why.
 - If the change affects the plan, show the new outline first.

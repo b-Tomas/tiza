@@ -2,7 +2,7 @@
 
 Tu trabajo es que la narración suene como habla un buen docente argentino cuando explica con calma. La persona que va a mirar el video ya escuchó muchos guiones escritos por IA y le resultan insoportables.
 
-**Recibís:** el guion y `style/spanish.md`.
+**Recibís:** el guion, la guía de estilo `spanish.md` y, si existe, el `spanish.md` propio de quien pidió el video, que manda sobre la guía.
 **Escribís:** un archivo con lo que encontraste.
 
 - Leé primero la guía de estilo, sobre todo los ejemplos aprobados y los rechazados.

@@ -27,11 +27,11 @@ Si una oración no suena a algo que diría un buen docente, se escribe de nuevo.
 
 ## Ejemplos que funcionan
 
-De un guion que Tomás escuchó y le pareció bien, en diciembre de 2026. Explica el porqué casi sin números.
+De un guion sobre el control de una antena. Explica el porqué casi sin números.
 
 > Una parte de la explicación está en cómo empuja el controlador. Mientras la antena no llegó a los treinta grados, el error sigue siendo positivo y el motor sigue empujando hacia adelante. Con una ganancia alta ese empuje es grande durante casi todo el recorrido, así que la antena llega a los treinta grados con mucha velocidad y sigue de largo por inercia. Lo único que la frena en ese trayecto es el rozamiento del motor, y el rozamiento no cambia cuando subimos la ganancia.
 
-Del video de prueba, que Tomás vio y aprobó. Cada oración sigue de la anterior, y los números quedan en la pantalla.
+De un video sobre un calefactor. Cada oración sigue de la anterior, y los números quedan en la pantalla.
 
 > Cuando la habitación se calienta, crece la diferencia y se pierde más calor por segundo. Como entra siempre lo mismo, queda menos para calentar y la temperatura sube más despacio.
 
@@ -40,7 +40,3 @@ Del video de prueba, que Tomás vio y aprobó. Cada oración sigue de la anterio
 > Afuera hace 10 grados, así que la habitación tiene que estar 12 grados por encima del exterior.
 
 La habitación tenía que estar a 22 y nunca se dice que la cuenta es 22 menos 10. Tampoco se dice por qué importa esa diferencia. El número aparece sin sustento.
-
-## Correcciones de Tomás
-
-Cada vez que corrige una oración, se agrega acá con el antes, el después y el porqué.

@@ -27,20 +27,22 @@ section wins.
 
 **Built now:** the script format and its check, a pluggable voice with Gemini and a
 silent source, word times, scenes synced to the voice, parallel cached rendering, and
-the agent workflow with seven roles. Three commands: `check`, `voice` and `render`.
+the agent workflow with seven roles. Four commands: `check`, `voice`, `render`, and
+`doctor`, added when Tiza was made to work from any folder. An agent installs it once and
+works in the folder that has the material. The current layout is in `README.md` and
+`src/tiza/skill/SKILL.md`.
 
 **Later, each with the reason to add it:**
 
 | Piece | Add it when |
 |---|---|
-| `doctor` | Someone else installs this, or it moves to another machine |
 | Hardware detection and benchmark command | It runs on a second machine. Until then the encoder and parallel count are settings, timed once by hand |
 | Commands that enforce approval and closed findings, and `status` | An agent skips one of those steps |
 | Automatic checks for overlaps and text outside the frame | The picture reviewer misses them |
 | Shared plots, formulas and block diagrams | A second video needs the same one |
 | Subtitles, pronunciation file, `learner.md` | A video shows the need |
 | Separate student, referee, visual-planner and picture-fact-checker roles | The merged roles miss things |
-| `video worker` and `workers.toml` | Running a role's command by hand gets in the way. Until then `AGENTS.md` lists it |
+| `video worker` and `workers.toml` | Running a role's command by hand gets in the way. Until then the user's `roles.md` lists it |
 | ManimGX | It stops crashing on NVIDIA |
 
 **It's ready when** items 1, 2, 3 and 9 of "Ready when" hold, and the workflow has been

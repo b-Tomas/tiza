@@ -98,9 +98,27 @@ def test_check_command_reports_and_fails_without_traceback(tmp_path, capsys):
     assert "script.md" in capsys.readouterr().err
 
 
-def test_settings_and_env(tmp_path, monkeypatch):
-    assert load_settings()["root"] == Path(__file__).parents[1]
-    (tmp_path / ".env").write_text("# note\nexport A='one'\nB = \"two\"\nC=file\n")
+def test_commands_work_from_any_folder(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["check", str(SAMPLE)]) == 0
+
+
+def test_settings_are_the_defaults_plus_the_users_changes(config):
+    assert load_settings()["voice"]["source"] == "gemini"
+    (config / "tiza.toml").write_text("[render]\nparallel = 2\n")
+    render = load_settings()["render"]
+    assert (render["parallel"], render["codec"]) == (2, "libx264")
+
+
+@pytest.mark.parametrize("text", ["[render]\nparalel = 2", "[rendr]\nparallel = 2", "parallel = 2", "[render"])
+def test_setting_that_does_not_exist_is_an_error(config, text):
+    (config / "tiza.toml").write_text(text)
+    with pytest.raises(UserError, match="tiza.toml"):
+        load_settings()
+
+
+def test_env_file_is_read_and_the_environment_wins(config, monkeypatch):
+    (config / ".env").write_text("# note\nexport A='one'\nB = \"two\"\nC=file\n")
     monkeypatch.setenv("C", "real")
-    env = load_env(tmp_path)
+    env = load_env()
     assert (env["A"], env["B"], env["C"]) == ("one", "two", "real")

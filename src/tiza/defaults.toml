@@ -1,3 +1,4 @@
+# To change something, put only that in ~/.config/tiza/tiza.toml, under the same section name.
 [voice]
 source = "gemini"
 model = "gemini-3.8-flash-lite-tts"

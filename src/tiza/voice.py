@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
-from tiza.project import UserError, load_env
+from tiza.project import UserError, config_dir, load_env
 from tiza.script import Block, Scene
 from tiza.timing import RATE, Timeline, build_timeline, decode, locate
 
@@ -116,9 +116,9 @@ def get_source(settings: dict) -> VoiceSource:
     if voice["source"] == "silent":
         return Silent()
     if voice["source"] == "gemini":
-        key = load_env(settings["root"]).get("GEMINI_API_KEY", "").strip()
+        key = load_env().get("GEMINI_API_KEY", "").strip()
         if not key:
-            raise UserError("GEMINI_API_KEY is missing; add it to .env")
+            raise UserError(f"GEMINI_API_KEY is missing; add it to {config_dir() / '.env'}")
         return Gemini(voice["model"], voice["voice"], key)
     raise UserError(f"tiza.toml: unknown voice source '{voice['source']}'; use gemini or silent")
 

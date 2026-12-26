@@ -4,12 +4,12 @@ from pathlib import Path
 import pytest
 
 from tiza import cli
+from tiza.project import SKILL
 from tiza.script import parse_script
 
 ROOT = Path(__file__).parents[1]
-SKILL = ROOT / "skills/make-video"
 ROLES = {"researcher", "writer", "fact-checker", "teacher", "spanish-editor", "animator", "picture-reviewer"}
-DOCS = [ROOT / "AGENTS.md", ROOT / "style/spanish.md", *sorted(SKILL.rglob("*.md"))]
+DOCS = [ROOT / "README.md", ROOT / "AGENTS.md", *sorted(SKILL.rglob("*.md"))]
 
 
 def test_skill_links_every_role():
@@ -23,7 +23,9 @@ def test_skill_links_every_role():
 def test_links_and_commands_exist(doc, capsys):
     text = doc.read_text()
     for link in re.findall(r"\]\((?!https?:)([^)#]+)\)", text):
-        assert (doc.parent / link).exists(), link
+        target = (doc.parent / link).resolve()
+        assert target.exists(), link
+        assert SKILL not in doc.parents or SKILL in target.parents, f"{link} isn't installed with the skill"
     for command, flags in re.findall(r"`tiza (\w+)([^`]*)`", text):
         with pytest.raises(SystemExit) as e:
             cli.main([command, "--help"])

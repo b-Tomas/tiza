@@ -1,8 +1,8 @@
 # Trial run, 2026-12-25
 
-One video made from start to finish by following `skills/make-video/SKILL.md`, with the real voice. The topic is why a heated room warms up more and more slowly and then stops. The material was a made-up one-page handout (`tests/fixtures/handout/handout.md`) with one deliberate sign error.
+One video made from start to finish by following the skill, now in `src/tiza/skill/`, with the real voice. The topic is why a heated room warms up more and more slowly and then stops. The material was a made-up one-page handout (`examples/calefaccion/handout.md`) with one deliberate sign error.
 
-**Result:** a 74-second video, 1920×1080 at 30 fps, in `subjects/prueba/topics/calefaccion/01/`. The video itself isn't in git. `tiza render <folder> --final` makes it again from the saved voice, with no requests.
+**Result:** a 74-second video, 1920×1080 at 30 fps, in `examples/calefaccion/tiza/calefaccion/01/`. The video itself isn't in git. `tiza render <folder> --final` makes it again from the saved voice, with no requests.
 
 Tomás watched it and approved it on 2026-12-26, with no corrections.
 
@@ -36,7 +36,7 @@ The last picture round left 8 minor findings without an answer. They are in `rev
 
 ## What went wrong, and what changed
 
-- **The writer's command was cut off**, and an empty reply replaced `script.md`. `AGENTS.md` now says to save the reply to a new file first.
+- **The writer's command was cut off**, and an empty reply replaced `script.md`. The instructions for running it now say to save the reply to a new file first.
 - **The script's ending got heavier with each review.** The outline was cut, and the skill now says to cut a passage that gets a serious finding twice in a row.
 - **Images missed what appeared and left within a moment.** Moments over 3 seconds now get a second image, halfway.
 - **The conclusion was on screen for less than half a second.** The last scene now always ends with a 3-second pause, which uses no voice request.

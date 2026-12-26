@@ -1,33 +1,52 @@
-"""Project settings, API keys and the error type shown to the user."""
+"""Settings, API keys and the error type shown to the user."""
 
 import os
 import tomllib
 from pathlib import Path
+
+SKILL = Path(__file__).parent / "skill"  # what an agent reads to make a video
 
 
 class UserError(Exception):
     """Something the user or agent can fix. Shown as plain text, without a traceback."""
 
 
+def config_dir() -> Path:
+    """The user's key and preferences, the same for every video."""
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "tiza"
+
+
 def load_settings() -> dict:
-    """Read tiza.toml from the current folder or the nearest parent that has one."""
-    here = Path.cwd()
-    for folder in (here, *here.parents):
-        file = folder / "tiza.toml"
-        if file.exists():
-            try:
-                return {**tomllib.loads(file.read_text()), "root": folder}
-            except tomllib.TOMLDecodeError as e:
-                raise UserError(f"{file}: {e}") from None
-    raise UserError("no tiza.toml here or in any parent folder; run this from inside the project")
+    """defaults.toml, with what the user's own tiza.toml changes."""
+    settings = tomllib.loads((Path(__file__).parent / "defaults.toml").read_text())
+    file = config_dir() / "tiza.toml"
+    try:
+        changes = tomllib.loads(file.read_text()) if file.exists() else {}
+    except tomllib.TOMLDecodeError as e:
+        raise UserError(f"{file}: {e}") from None
+    for section, values in changes.items():
+        unknown = set(values) - set(settings[section]) if section in settings and isinstance(values, dict) else {section}
+        if unknown:
+            raise UserError(f"{file}: there's no setting called {', '.join(sorted(unknown))}")
+        settings[section].update(values)
+    return settings
 
 
-def load_env(root: Path) -> dict[str, str]:
-    """Read .env. Variables already set in the environment win."""
+def load_env() -> dict[str, str]:
+    """Read the user's .env. Variables already set in the environment win."""
     values = {}
-    file = root / ".env"
+    file = config_dir() / ".env"
     for line in file.read_text().splitlines() if file.exists() else []:
         name, eq, value = line.strip().removeprefix("export ").partition("=")
         if eq and not name.startswith("#"):
             values[name.strip()] = value.strip().strip("'\"")
     return {**values, **os.environ}
+
+
+def drawing_env() -> dict[str, str]:
+    """The environment for programs that draw. Libraries in the user's lib folder, if any, come first."""
+    local = config_dir() / "lib"
+    if not local.exists():
+        return dict(os.environ)
+    rest = os.environ.get("LD_LIBRARY_PATH")
+    return {**os.environ, "LD_LIBRARY_PATH": f"{local}:{rest}" if rest else str(local)}

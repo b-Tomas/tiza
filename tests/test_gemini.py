@@ -145,14 +145,13 @@ def test_error_messages_never_contain_the_key(server, scenes, tmp_path, code):
     assert KEY not in str(e.value) and "not valid" in str(e.value)
 
 
-def test_key_with_a_stray_line_ending_is_cleaned(tmp_path, monkeypatch):
+def test_key_with_a_stray_line_ending_is_cleaned(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", KEY + "\r\n")
-    settings = {"root": tmp_path, "voice": {"source": "gemini", "model": "m", "voice": "v"}}
+    settings = {"voice": {"source": "gemini", "model": "m", "voice": "v"}}
     assert get_source(settings).key == KEY
 
 
-def test_missing_key_is_a_clear_error(tmp_path, monkeypatch):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    settings = {"root": tmp_path, "voice": {"source": "gemini", "model": "m", "voice": "v"}}
+def test_missing_key_is_a_clear_error():
+    settings = {"voice": {"source": "gemini", "model": "m", "voice": "v"}}
     with pytest.raises(UserError, match="GEMINI_API_KEY"):
         get_source(settings)
