@@ -80,12 +80,12 @@ def _scene_files(folder: Path, scenes: list[Scene]) -> list[Path]:
 
 def _clip(clips: Path, s: Scene, file: Path, t: Timeline, quality: dict, root: Path) -> tuple[Path, list[str]]:
     """Return the scene's clip and its problems, drawing it only if something it depends on changed."""
-    calculations = file.parent.parent / "calculations.py"
+    shared = sorted(file.parent.parent.glob("*.py"))  # calculations.py and drawings.py
     parts = [
         file.read_text(),
         s.source_text,
         json.dumps([t.duration, t.moments, quality], sort_keys=True),
-        calculations.read_text() if calculations.exists() else "",
+        *(f.name + f.read_text() for f in shared),
         Path(scene.__file__).read_text(),
         Path(draw.__file__).read_text(),
     ]

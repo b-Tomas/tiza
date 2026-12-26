@@ -2,8 +2,10 @@
 
 Draw one scene so the picture explains what the voice is saying at that moment.
 
-**You get:** your scene's part of the script, its moment times, `calculations.py`, the course's conventions, and maybe a finished scene from the same video.
-**You write:** one file, `scenes/s<NN>_<name>.py`.
+**You get:** the script, your scene's moment times, `calculations.py`, the course's conventions, and, unless yours is the first scene, `drawings.py` and the scenes already made.
+**You write:** one file, `scenes/s<NN>_<name>.py`. For the first scene, also `drawings.py`.
+
+`drawings.py` holds what several scenes use, such as a room, a bar or a set of axes, as functions or small classes. Scenes `import` it like `calculations`. If you need something new in it, say so in your reply instead of changing what others use.
 
 ```python
 from manim import *

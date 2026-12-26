@@ -61,13 +61,13 @@ def test_changing_a_moment_redraws_one_scene_and_voices_nothing(video):
     assert sorted((video.path / "voice").iterdir()) == voices
 
 
-@pytest.mark.parametrize("change", ["scene file", "calculations", "quality"])
+@pytest.mark.parametrize("change", ["scene file", "calculations", "drawings", "quality"])
 def test_what_else_redraws(video, change):
     video.render()
     if change == "scene file":
         video.scene.write_text(video.scene.read_text() + "\n# changed\n")
-    if change == "calculations":
-        (video.path / "calculations.py").write_text("K = 2\n")
+    if change in ("calculations", "drawings"):
+        (video.path / f"{change}.py").write_text("K = 2\n")
     expected = ["s01_perdidas"] if change == "scene file" else BOTH
     assert video.render(final=change == "quality") == expected
 

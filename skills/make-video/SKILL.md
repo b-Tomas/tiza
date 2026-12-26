@@ -25,7 +25,7 @@ subjects/<subject>/
   topics/<topic>/
     request.md  outline.md
     <video>/         usually just 01; this is the folder commands take
-      script.md  calculations.py  reviews/  scenes/
+      script.md  calculations.py  drawings.py  reviews/  scenes/
       voice/  build/  output/       made by the commands
 ```
 
@@ -58,6 +58,7 @@ Three reviewers in parallel: the [fact checker](roles/fact-checker.md), the [tea
 - Give the writer all the findings together. It fixes the script and answers each one. What follows `=== ANSWERS ===` in its reply goes in `reviews/r<N>-answers.md`, not in `script.md`. Nobody else edits the narration.
 - If the writer rejects a serious finding, check it yourself against the material and decide.
 - Repeat with fresh reviewers until nothing serious is left, or after three rounds.
+- If the same passage gets a serious finding two rounds in a row, it's trying to do too much. Decide what to leave out, change the outline, and tell the writer what to cut. Don't ask for another patch.
 - After the last edit, run the fact checker once more on what changed.
 - **Don't generate the voice while a serious factual finding is open.** Have the writer remove the claim. If the video can't work without it, ask the user a question that doesn't need expertise, such as which source to follow.
 
@@ -67,7 +68,9 @@ Run `tiza voice <folder>`. It prints when each moment falls. If it can't find a 
 Look at the times. More than about 8 seconds with no moment, outside a pause, usually means the viewer has nothing to look at. Add a moment. That doesn't use voice requests, as long as the paragraphs stay exactly as they are: splitting or joining them generates the voice again.
 
 ### 8. Scenes
-One [animator](roles/animator.md) per scene, in parallel. In: the scene's part of `script.md`, its moment times, `calculations.py`, `conventions.md`, and a scene already made for this video if there is one. Out: `scenes/s<NN>_<name>.py`.
+One [animator](roles/animator.md) per scene. In: `script.md`, the scene's moment times, `calculations.py`, `conventions.md`, `drawings.py` and the scenes already made. Out: `scenes/s<NN>_<name>.py`.
+
+Do the first scene alone. Its animator also writes `drawings.py`, with what other scenes will use again, so the same thing always looks the same. Then do the rest in parallel.
 
 Then run `tiza render <folder>`. Fix every problem it reports. Only scenes that changed are drawn again.
 
