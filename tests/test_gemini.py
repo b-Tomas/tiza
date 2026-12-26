@@ -151,7 +151,9 @@ def test_key_with_a_stray_line_ending_is_cleaned(monkeypatch):
     assert get_source(settings).key == KEY
 
 
-def test_missing_key_is_a_clear_error():
-    settings = {"voice": {"source": "gemini", "model": "m", "voice": "v"}}
-    with pytest.raises(UserError, match="GEMINI_API_KEY"):
-        get_source(settings)
+def test_key_is_only_needed_for_voice_that_is_missing(server, scenes, tmp_path):
+    keyless = get_source({"voice": {"source": "gemini", "model": "model-x", "voice": "voice-x"}})
+    with pytest.raises(UserError, match="GEMINI_API_KEY.*\\.env"):
+        voice_video(tmp_path, scenes, keyless)
+    voice_video(tmp_path, scenes, server.source)
+    assert voice_video(tmp_path, scenes, keyless)

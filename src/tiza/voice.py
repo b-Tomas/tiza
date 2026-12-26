@@ -60,6 +60,8 @@ class Gemini:
         return {"source": "gemini", "model": self.model, "voice": self.voice}
 
     def synthesize(self, text: str, out_wav: Path) -> None:
+        if not self.key:  # asked for only here, because a video with its voice saved doesn't need it
+            raise UserError(f"GEMINI_API_KEY is missing; add it to {config_dir() / '.env'}")
         reply = self._request(
             {
                 "model": self.model,
@@ -116,10 +118,7 @@ def get_source(settings: dict) -> VoiceSource:
     if voice["source"] == "silent":
         return Silent()
     if voice["source"] == "gemini":
-        key = load_env().get("GEMINI_API_KEY", "").strip()
-        if not key:
-            raise UserError(f"GEMINI_API_KEY is missing; add it to {config_dir() / '.env'}")
-        return Gemini(voice["model"], voice["voice"], key)
+        return Gemini(voice["model"], voice["voice"], load_env().get("GEMINI_API_KEY", "").strip())
     raise UserError(f"tiza.toml: unknown voice source '{voice['source']}'; use gemini or silent")
 
 
