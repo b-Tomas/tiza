@@ -34,6 +34,7 @@ If the material has a mistake, the video teaches the correct version and the age
 
 - **It uses a lot of tokens.** In the one-minute demo, one animator and two picture reviewers used about 600,000 between them, and there were several more agents.
 - **The free voice allows 10 requests a day.** Each scene takes one, so a ten-minute video fits in a day.
+- **Your material goes to the AI service your agent uses**, and the narration goes to Google to make the voice.
 - **The longest video made so far is the 74-second demo.**
 - **The agent can get things wrong.** The reviews catch a lot, but don't use a video as your only source.
 
@@ -60,6 +61,15 @@ uv tool install --python 3.12 git+https://github.com/b-Tomas/tiza
 tiza doctor
 ```
 
+If the shell can't find `tiza`, run `uv tool update-shell` and open a new terminal.
+
+If `tiza doctor` says a tool doesn't start because it can't find a library, a system update probably replaced that library. Until your system fixes it, put a link with the old name in `~/.config/tiza/lib/`, where Tiza looks first. For example, when `dvisvgm` needed an old name of `libwoff2enc`:
+
+```
+mkdir -p ~/.config/tiza/lib
+ln -s /usr/lib/libwoff2enc.so ~/.config/tiza/lib/libwoff2enc.so.1.0.2
+```
+
 The voice needs a free [Gemini API key](https://aistudio.google.com/apikey). Put it in `~/.config/tiza/.env`:
 
 ```
@@ -70,8 +80,9 @@ The first video also downloads a speech recognition model of about 500 MB, which
 
 ## If you're an agent
 
-1. Run `tiza doctor`. If the command doesn't exist, ask the user before installing it as shown above. To update it, run `uv tool upgrade tiza`.
-2. Read the file it prints after `instructions:`, and follow it from the user's folder. Don't clone this repository to make a video.
+1. If the `tiza` command doesn't exist, ask the user before installing it as shown above. In the same message, ask what they already know about the topic and where they're stuck, if they haven't said. To update Tiza, run `uv tool upgrade tiza`.
+2. Run `tiza doctor`.
+3. Read the file it prints after `instructions:`, and follow it from the user's folder. Don't clone this repository to make a video.
 
 ## Your preferences
 

@@ -25,6 +25,13 @@ def test_ready_machine_gets_the_path_of_the_instructions(ready, capsys):
     assert KEY not in out
 
 
+def test_only_the_optional_files_that_exist_are_named(ready, config, capsys):
+    (config / "roles.md").write_text("x")
+    cli.main(["doctor"])
+    line = next(x for x in capsys.readouterr().out.splitlines() if x.startswith("your settings: "))
+    assert str(config) in line and "roles.md" in line and "spanish.md" not in line and ".env" not in line
+
+
 def test_every_missing_thing_is_named_at_once(ready, config, monkeypatch, capsys):
     (config / ".env").unlink()
     monkeypatch.setattr(doctor, "TOOLS", {"no-such-tool": "--version", "nor-this-one": "--version"})

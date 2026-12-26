@@ -43,7 +43,8 @@ def doctor(args: argparse.Namespace) -> int:
     for problem in problems:
         print(f"problem: {problem}")
     print(f"instructions: {SKILL / 'SKILL.md'}")
-    print(f"your settings: {config_dir()}")
+    own = [name for name in ("tiza.toml", "spanish.md", "roles.md") if (config_dir() / name).exists()]
+    print(f"your settings: {config_dir()} (has {', '.join(own) or 'no optional files'})")
     print("how to fix them: https://github.com/b-Tomas/tiza#requirements" if problems else "ready")
     return 1 if problems else 0
 

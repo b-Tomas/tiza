@@ -24,10 +24,4 @@ To run them from this code, put `uv run` in front. The free voice allows 3 reque
 - `examples/calefaccion/` is a complete video. Its handout has a sign error on purpose.
 - What's deliberately not built, and when to add it, is under "First version" in `docs/superpowers/specs/2026-12-25-video-framework-design.md`.
 
-**If `dvisvgm` can't find a library:** a system update can replace a library that `dvisvgm` still expects under its old name, and then no formula can be drawn. `tiza doctor` shows which one. Until the system fixes it, put a link with the old name in `~/.config/tiza/lib/`, which Tiza looks in first. On 2026-12-25 it was this one. Delete it once `dvisvgm --version` works by itself.
-
-```
-mkdir -p ~/.config/tiza/lib && ln -s /usr/lib/libwoff2enc.so ~/.config/tiza/lib/libwoff2enc.so.1.0.2
-```
-
 Never print or commit an API key, and never commit course material that isn't yours.

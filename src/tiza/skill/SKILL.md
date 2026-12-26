@@ -7,17 +7,17 @@ description: Make a narrated, animated explainer video in Spanish from a topic a
 
 The viewer is one person who wants to understand a subject. The video must be correct, easy to follow, and sound like a good teacher. Follow the steps in order.
 
-**Before anything else, run `tiza doctor`.** It says what this computer still needs. Help the user install what's missing, and ask before installing anything yourself. If only the voice key is missing, you can start without it: it's needed in step 7. Never ask for the key in the chat. Tell the user which file it goes in.
+**Before anything else, run `tiza doctor`.** It says what this computer still needs. Help the user install what's missing, and ask before installing anything yourself. If only the voice key is missing, you can start without it: it's needed in step 7. Never ask for the key in the chat, and never open or print the `.env` file it goes in. Tell the user where that file is.
 
-This folder comes with Tiza. Read it, but don't change it. The user's own files are in the settings folder that `tiza doctor` prints, and all of them are optional:
+This folder comes with Tiza. Read it, but don't change it. The user's own files are in the settings folder. `tiza doctor` says which of these exist:
 
-- `roles.md`: commands that run some roles on another model.
+- `roles.md`: commands that run some roles on another model. Check now that those commands exist.
 - `spanish.md`: the user's corrections to the Spanish. They win over [spanish.md](spanish.md).
 
 ## How to work
 
 - **Hand each role to a fresh worker**, with whatever your harness offers. Give it the role file, the input files listed in the step, and the file to write. If the user's `roles.md` gives a command for that role, run that command instead.
-- Workers see only what the step lists. Reviewers never see the writer's reasoning or each other's findings.
+- Workers see only what the step or their role file lists. Reviewers never see the writer's reasoning or each other's findings.
 - With no workers, do the roles one at a time and save each result before starting the next. Tell the user at the end that the reviews were less independent.
 - If you can't look at images, say so before starting. Nobody would check the picture.
 - Files are the only state. To continue someone else's video, see which files exist and take the next step.
@@ -39,12 +39,12 @@ Work in the folder that has the user's material, such as slides and books. Every
         voice/  build/  output/       made by the commands
 ```
 
-If `tiza/` already exists, read what's there first and reuse the notes and conventions.
+Name `<topic>` in lowercase, with no spaces or accents. Write the request, the notes and the outline in the language the user writes in. If `tiza/` already exists, read what's there first and reuse the notes and conventions.
 
 ## Steps
 
 ### 1. Request
-Write `request.md`: the topic, the material, what the user already knows, and where they're stuck. If the last two are missing, ask once.
+You need the topic, the material, what the user already knows, and where they're stuck. If the last two are missing, ask once and wait for the answer. If they'd rather not say, assume something reasonable. If they don't write in Spanish, tell them now that the video will be in Spanish. Then write it all in `request.md`, including what you assumed.
 
 ### 2. Research
 Split the material and give each part to a [researcher](roles/researcher.md). In: the part, `request.md`. Out: `notes/<source>.md`. Skip parts that already have notes covering the topic. Write or update `conventions.md` from what they report.
@@ -54,18 +54,18 @@ Write `outline.md`: the question the video answers, the ideas in order with why 
 
 - Aim for 10 minutes or less. If it needs more, propose splitting it into several videos, all in this one outline.
 - The material leads. If something comes from outside it, say so in the outline.
-- Have the [teacher](roles/teacher.md) review the outline, and fix what it finds.
+- Have the [teacher](roles/teacher.md) review the outline. In: `request.md`, `outline.md`. Out: `<video>/reviews/outline-teacher.md`. Fix what it finds.
 
 **Then show the outline to the user and stop. Go on only after they approve it.** If it changes later, show it again. With several videos, make one, and wait for the go-ahead before the next.
 
 ### 4. Calculations
-Write `calculations.py` with every number and curve the video uses, and make it print them. Run it with `uv run --no-project --with numpy calculations.py`. Nobody types a computed value by hand after this.
+Write `calculations.py` with every number and curve the video uses, and make it print them. Run it with `uv run --no-project --with numpy <folder>/calculations.py`. Nobody types a computed value by hand after this.
 
 ### 5. Script
-Give it to the [writer](roles/writer.md). In: `outline.md`, the notes, `conventions.md`, what `calculations.py` prints, [spanish.md](spanish.md) and the user's own `spanish.md`. Out: `script.md`. Run `tiza check <folder>` and give the writer any problems until it passes.
+Give it to the [writer](roles/writer.md). In: `outline.md`, the notes, `conventions.md`, what `calculations.py` prints, [spanish.md](spanish.md), [banned-es.txt](banned-es.txt) and the user's own `spanish.md`. Out: `script.md`. Run `tiza check <folder>` and give the writer any problems until it passes.
 
 ### 6. Review rounds
-Three reviewers in parallel: the [fact checker](roles/fact-checker.md), the [teacher](roles/teacher.md) and the [Spanish editor](roles/spanish-editor.md). In: `script.md`, `outline.md`, the notes and material, `conventions.md`, `calculations.py`, both `spanish.md` files. Out: `reviews/r<N>-<role>.md`.
+Three reviewers in parallel: the [fact checker](roles/fact-checker.md), the [teacher](roles/teacher.md) and the [Spanish editor](roles/spanish-editor.md). In: what each role file lists. Out: `reviews/r<N>-<role>.md`.
 
 - Give the writer all the findings together. It fixes the script and answers each one. What follows `=== ANSWERS ===` in its reply goes in `reviews/r<N>-answers.md`, not in `script.md`. Nobody else edits the narration.
 - If the writer rejects a serious finding, check it yourself against the material and decide.
@@ -75,7 +75,7 @@ Three reviewers in parallel: the [fact checker](roles/fact-checker.md), the [tea
 - **Don't generate the voice while a serious factual finding is open.** Have the writer remove the claim. If the video can't work without it, ask the user a question that doesn't need expertise, such as which source to follow.
 
 ### 7. Voice
-Run `tiza voice <folder>`. It prints when each moment falls. If it can't find a phrase in the audio, tie that moment to other words. There's a daily limit on voice requests, so finish the reviews first. If it runs out, what's done is kept, and the same command continues later.
+Run `tiza voice <folder>`. It prints when each moment falls. The first time, it also downloads a speech recognition model of about 500 MB. If it can't find a phrase in the audio, tie that moment to other words. There's a daily limit on voice requests, so finish the reviews first. If it runs out, what's done is kept, and the same command continues later.
 
 Look at the times. More than about 8 seconds with no moment, outside a pause, usually means the viewer has nothing to look at. Add a moment. That doesn't use voice requests, as long as the paragraphs stay exactly as they are: splitting or joining them generates the voice again.
 
