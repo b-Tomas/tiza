@@ -119,9 +119,14 @@ def _environment(root: Path) -> dict[str, str]:
 
 
 def image_times(t: Timeline) -> dict[str, float]:
-    """When to take each moment's image: at the end of its motion, before the next one's visuals."""
+    """When to take each moment's images: at the end of its motion and, if it's long, also halfway."""
     ends = [s - scene.LEAD_S - 0.05 for s in list(t.moments.values())[1:]] + [t.duration - 0.2]
-    return {name: round(max(s, end), 2) for (name, s), end in zip(t.moments.items(), ends)}
+    times = {}
+    for i, ((name, start), end) in enumerate(zip(t.moments.items(), ends), 1):
+        if end - start > 3:
+            times[f"{i}-{name}-mid"] = round((start + end) / 2, 2)
+        times[f"{i}-{name}"] = round(max(start, end), 2)
+    return times
 
 
 def _save_frames(folder: Path, clips: list[Path], timelines: list[Timeline]) -> None:
@@ -129,8 +134,8 @@ def _save_frames(folder: Path, clips: list[Path], timelines: list[Timeline]) -> 
     for old in folder.glob("s*.png"):
         old.unlink()
     for clip, t in zip(clips, timelines):
-        for i, (name, at) in enumerate(image_times(t).items(), 1):
-            _ffmpeg("-ss", f"{at:.2f}", "-i", clip, "-frames:v", "1", folder / f"s{t.scene}-{i}-{name}.png")
+        for name, at in image_times(t).items():
+            _ffmpeg("-ss", f"{at:.2f}", "-i", clip, "-frames:v", "1", folder / f"s{t.scene}-{name}.png")
 
 
 def _join(folder: Path, clips: list[Path], timelines: list[Timeline], fps: int, out: Path, silent: bool) -> Path:

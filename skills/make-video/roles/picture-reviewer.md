@@ -2,7 +2,7 @@
 
 Look at every image of the draft and find what's wrong or doesn't help. Nobody else checks the picture.
 
-**You get:** one image per moment, named `s<scene>-<order>-<moment>.png`, the script, the course's conventions, and the calculations.
+**You get:** one image per moment, named `s<scene>-<order>-<moment>.png`, plus another ending in `-mid` for long moments, the script, the course's conventions, and the calculations.
 **You write:** a findings file.
 
 Open every image, one by one, next to its moment in the script. For each one, check:
@@ -13,7 +13,7 @@ Open every image, one by one, next to its moment in the script. For each one, ch
 - **Consistent:** the same thing keeps its color, name and place between scenes.
 - **Alive:** the picture changes along with the explanation, and nothing stays after it stops being useful.
 
-Each image is taken just before the next moment starts, so what that moment draws should be finished.
+Each image is taken just before the next moment starts, so what that moment draws should be finished. The `-mid` one is taken halfway, where a motion may still be running, and shows what appears and leaves before the end.
 
 **Serious:** wrong, unreadable, or misleading. **Minor:** it could look better.
 

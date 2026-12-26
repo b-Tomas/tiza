@@ -118,6 +118,7 @@ def test_draft_saves_one_image_per_moment(video):
     assert names == [
         "s01-1-diferencia.png",
         "s01-2-calor.png",
+        "s01-3-pensar-mid.png",
         "s01-3-pensar.png",
         "s01-4-apagarse.png",
         "s02-1-constante.png",
@@ -126,7 +127,8 @@ def test_draft_saves_one_image_per_moment(video):
 
 def test_image_is_taken_once_the_moments_motion_is_over():
     timeline = Timeline("01", 9.0, {"a": 1.0, "b": 5.0, "c": 5.1}, Path())
-    assert render.image_times(timeline) == {"a": 4.65, "b": 5.0, "c": 8.8}
+    # Long moments also get one halfway, for what appears and leaves before the end.
+    assert render.image_times(timeline) == {"1-a-mid": 2.83, "1-a": 4.65, "2-b": 5.0, "3-c-mid": 6.95, "3-c": 8.8}
 
 
 def test_scene_that_dies_without_a_message_shows_its_exit_code(video):
