@@ -36,17 +36,16 @@ def render(args: argparse.Namespace) -> None:
         print(f"problem: {problem}")
 
 
-def doctor(args: argparse.Namespace) -> None:
+def doctor(args: argparse.Namespace) -> int:
     from tiza.doctor import find_problems  # loads Manim's font library
 
     problems = find_problems()
     for problem in problems:
-        print(f"missing: {problem}")
+        print(f"problem: {problem}")
     print(f"instructions: {SKILL / 'SKILL.md'}")
     print(f"your settings: {config_dir()}")
-    if problems:
-        raise UserError("how to install each one: https://github.com/b-Tomas/tiza#requirements")
-    print("ready")
+    print("how to fix them: https://github.com/b-Tomas/tiza#requirements" if problems else "ready")
+    return 1 if problems else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -68,8 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(run=doctor)
     args = parser.parse_args(argv)
     try:
-        args.run(args)
+        return args.run(args) or 0
     except UserError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
-    return 0

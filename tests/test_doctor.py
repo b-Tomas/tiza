@@ -12,7 +12,7 @@ KEY = "secret-key-123"
 def ready(config, monkeypatch):
     """A machine with everything, without drawing a real formula."""
     (config / ".env").write_text(f"GEMINI_API_KEY={KEY}\n")
-    monkeypatch.setattr(doctor, "TOOLS", ())
+    monkeypatch.setattr(doctor, "TOOLS", {})
     monkeypatch.setattr(doctor, "FORMULA", [sys.executable, "-c", "pass"])
     monkeypatch.setattr(doctor, "FONT", next(iter(doctor.manimpango.list_fonts())))
 
@@ -27,17 +27,26 @@ def test_ready_machine_gets_the_path_of_the_instructions(ready, capsys):
 
 def test_every_missing_thing_is_named_at_once(ready, config, monkeypatch, capsys):
     (config / ".env").unlink()
-    monkeypatch.setattr(doctor, "TOOLS", ("no-such-tool", "nor-this-one"))
+    monkeypatch.setattr(doctor, "TOOLS", {"no-such-tool": "--version", "nor-this-one": "--version"})
     monkeypatch.setattr(doctor, "FONT", "No Such Font")
     assert cli.main(["doctor"]) == 1
     out = capsys.readouterr().out
     assert all(x in out for x in ("no-such-tool", "nor-this-one", "No Such Font", "GEMINI_API_KEY", str(config / ".env")))
 
 
-def test_installed_tools_that_cannot_draw_a_formula_are_a_problem(ready, monkeypatch):
-    fail = "import sys; sys.exit('dvisvgm: cannot open libwoff2enc.so')"
-    monkeypatch.setattr(doctor, "FORMULA", [sys.executable, "-c", fail])
-    assert ["libwoff2enc" in p for p in doctor.find_problems()] == [True]
+def test_tool_that_does_not_start_is_reported_with_its_own_error(ready, tmp_path, monkeypatch):
+    tool = tmp_path / "dvisvgm"
+    tool.write_text("#!/bin/sh\necho 'cannot open libwoff2enc.so' >&2\nexit 127\n")
+    tool.chmod(0o755)
+    monkeypatch.setattr(doctor, "TOOLS", {str(tool): "--version"})
+    monkeypatch.setattr(doctor, "FORMULA", [sys.executable, "-c", "raise SystemExit('misleading')"])
+    problems = doctor.find_problems()
+    assert len(problems) == 1 and "libwoff2enc" in problems[0]
+
+
+def test_tools_that_start_but_cannot_draw_a_formula_are_a_problem(ready, monkeypatch):
+    monkeypatch.setattr(doctor, "FORMULA", [sys.executable, "-c", "raise SystemExit('no amsmath.sty')"])
+    assert ["amsmath" in p for p in doctor.find_problems()] == [True]
 
 
 @pytest.mark.slow
