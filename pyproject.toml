@@ -1,0 +1,25 @@
+[project]
+name = "tiza"
+version = "0.1.0"
+description = "Narrated, animated explainer videos from a topic and your course material."
+license = "MIT"
+requires-python = "==3.12.*"
+dependencies = [
+    "faster-whisper==1.2.1",
+    "manim==0.22.1",
+    "num2words==0.5.14",
+]
+
+[project.scripts]
+tiza = "tiza.cli:main"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["uv_build>=0.9.7,<0.10"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: draws real scenes or runs speech recognition"]

@@ -1,0 +1,10 @@
+[voice]
+source = "gemini"
+model = "gemini-3.8-flash-lite-tts"
+voice = "es-419-advisor-10"
+
+# The only place that names an encoder.
+[render]
+parallel = 6
+codec = "libx264"
+options = { crf = "20" }
