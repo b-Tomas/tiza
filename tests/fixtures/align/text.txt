@@ -1,0 +1,7 @@
+Queremos que una habitación se mantenga a 22 grados, y afuera hace 10. Como adentro está más caliente, el calor se va escapando por las paredes y las ventanas, y la estufa tiene que reponerlo todo el tiempo.
+
+Cuanto más grande es la diferencia con el exterior, más calor se pierde. En esta habitación, sostener cada grado de diferencia cuesta 100 watts. De 10 a 22 hay 12 grados, así que hacen falta 1200 watts.
+
+Entonces podríamos dejar la estufa fija en 1200 watts. Eso funciona mientras afuera siga haciendo 10 grados. ¿Pero qué pasa si la temperatura baja a 5?
+
+La estufa sigue entregando lo mismo, y eso alcanza para los mismos 12 grados de diferencia. 5 más 12 da 17, así que la habitación se enfría y la estufa ni se entera. Como este sistema nunca mide el resultado, se dice que trabaja en lazo abierto.
