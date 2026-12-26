@@ -18,14 +18,14 @@ class Perdidas(VideoScene):
         self.add(room)
         arrow = Arrow(room.get_right(), room.get_right() + RIGHT * 2, color=ACCENT)
         self.show("diferencia", GrowArrow(arrow))
-        self.show("calor", arrow.animate.scale(1.5), t=self.remaining())
+        self.show("calor", arrow.animate.scale(1.5), t=None)
 ```
 
 **Timing.** Write `animate`, never `construct`.
 
-- `self.show(name, *animations, t=0.6)` plays when the voice reaches that moment, and is shortened if the next one comes sooner.
+- `self.show(name, *animations, t=0.6)` plays when the voice reaches that moment, and is shortened if the next one comes sooner. With `t=None` it lasts until the next moment. Use that for motion that goes on while the voice talks.
 - `self.at(name)` only waits. Then use `self.play` as usual.
-- `self.remaining()` is the time until the next moment. Use it for motion that should last while the voice talks.
+- `self.remaining()` is the time until the next moment. Use it only after `self.at`, never inside `self.show`, where it would be worked out too early.
 - Use every moment and pause in the scene, in order. Never sync with a time in seconds.
 
 **Picture.**

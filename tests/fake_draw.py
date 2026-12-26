@@ -16,9 +16,11 @@ if "HANG" in code:
 if "HALF" in code:
     Path(job["clip"]).write_bytes(b"half a clip")
     sys.exit(1)
+if "CRASH" in code:
+    sys.exit(139)
 if "FAIL" in code:
     sys.exit("NameError: name 'circulo' is not defined")
-seconds = json.loads(Path(job["timeline"]).read_text())["duration"]
+seconds = job["timeline"]["duration"]
 size = f"color=c=navy:s=320x180:r={job['fps']}:d={seconds}"
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", size, "-c:v", job["codec"], job["clip"]], check=True)
 Path(job["report"]).write_text(json.dumps(["`a` is 0.5 s late"] if "LATE" in code else []))

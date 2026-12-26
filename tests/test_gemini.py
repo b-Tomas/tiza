@@ -45,6 +45,12 @@ def server(monkeypatch):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             server.requests.append((self.headers["x-goog-api-key"], body))
             code, reply = server.replies.pop(0) if server.replies else audio_reply()
+            if reply == "cut":
+                self.send_response(code)
+                self.send_header("Content-Length", "1000")
+                self.end_headers()
+                self.wfile.write(b"{")
+                return
             self.send_response(code)
             self.end_headers()
             self.wfile.write(json.dumps(reply).encode())
@@ -91,6 +97,27 @@ def test_daily_limit_stops_keeps_finished_blocks_and_resumes(server, scenes, tmp
     assert len(server.requests) == 4
 
 
+def test_daily_limit_is_recognized_at_the_end_of_a_long_message(server, scenes, tmp_path):
+    server.replies = [error(429, "x" * 900 + " limit: 10 requests per day. Please retry in 5s")]
+    with pytest.raises(UserError, match="today"):
+        voice_video(tmp_path, scenes, server.source)
+
+
+def test_waiting_is_announced_and_ends(server, scenes, tmp_path, capsys):
+    server.replies = [error(429, "Quota used up. Please retry in 5s")] * 20
+    with pytest.raises(UserError, match="Quota used up"):
+        voice_video(tmp_path, scenes, server.source)
+    assert len(server.waits) == 5
+    assert "waiting 6 s" in capsys.readouterr().out
+
+
+def test_reply_cut_halfway_stops_without_spending_more_requests(server, scenes, tmp_path):
+    server.replies = [audio_reply(), (200, "cut")]
+    with pytest.raises(UserError, match="(?s)cut.*2 of 3"):
+        voice_video(tmp_path, scenes, server.source)
+    assert len(server.requests) == 2
+
+
 def test_503_retries_three_times(server, scenes, tmp_path):
     server.replies = [error(503, "busy")] * 4
     with pytest.raises(UserError, match="503"):
@@ -116,6 +143,12 @@ def test_error_messages_never_contain_the_key(server, scenes, tmp_path, code):
     with pytest.raises(UserError) as e:
         voice_video(tmp_path, scenes, server.source)
     assert KEY not in str(e.value) and "not valid" in str(e.value)
+
+
+def test_key_with_a_stray_line_ending_is_cleaned(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", KEY + "\r\n")
+    settings = {"root": tmp_path, "voice": {"source": "gemini", "model": "m", "voice": "v"}}
+    assert get_source(settings).key == KEY
 
 
 def test_missing_key_is_a_clear_error(tmp_path, monkeypatch):

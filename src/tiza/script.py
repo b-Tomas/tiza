@@ -93,9 +93,10 @@ def _parse_scene(lines: list[str], first: int, banned: list[str], problems: list
     for n, line in enumerate((x.strip() for x in lines[1:]), first + 1):
         if not line or line.startswith("<!--"):
             new_paragraph = True
+        elif sources:
+            problems.append(f"line {n}: nothing goes after 'Fuentes:' in a scene, and here is: {line[:60]}")
         elif line.startswith("Fuentes:") and line.removeprefix("Fuentes:").strip():
             sources = True
-            new_paragraph = True
         elif m := MOMENT.match(line):
             new_paragraph = True
             use_name(m[2], n)

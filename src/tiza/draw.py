@@ -46,7 +46,7 @@ def draw(job: dict) -> list[str]:
         }
         with tempconfig(settings):
             scene = _load(Path(job["scene"]))()
-            scene.timeline = json.loads(Path(job["timeline"]).read_text())
+            scene.timeline = job["timeline"]
             scene.render()
             Path(scene.renderer.file_writer.movie_file_path).replace(job["clip"])
     return scene.problems

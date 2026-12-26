@@ -80,6 +80,12 @@ def test_malformed_lines_are_problems(parse, body):
         parse(body)
 
 
+@pytest.mark.parametrize("extra", ["slides-02 p.3", "=== ANSWERS ===", "- «sube» → `b`: x", "- pausa 1 → `p`: x"])
+def test_nothing_may_follow_the_sources(parse, extra):
+    with pytest.raises(UserError, match="line 4: .*Fuentes"):
+        parse("El error sube.", sources=f"Fuentes: calculado\n{extra}")
+
+
 def test_check_command_reports_and_fails_without_traceback(tmp_path, capsys):
     assert cli.main(["check", str(SAMPLE)]) == 0
     assert "2 scenes, 3 voice requests" in capsys.readouterr().out

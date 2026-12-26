@@ -21,7 +21,6 @@ from tiza.voice import Silent, get_source, voice_video
 DRAW = [sys.executable, "-m", "tiza.draw"]
 SCENE_LIMIT_S = 20 * 60
 DRAFT, FINAL = (480, 15), (1080, 30)  # height and frames per second
-FRAME_DELAY_S = 0.8  # a moment's image is taken once its animation has settled
 
 
 @dataclass(frozen=True)
@@ -94,9 +93,9 @@ def _clip(clips: Path, s: Scene, file: Path, t: Timeline, quality: dict, root: P
     clip, report = base.with_suffix(".mp4"), base.with_suffix(".json")
     if not (clip.exists() and report.exists()):
         new_clip, new_report, job = (base.with_suffix(f".tmp.{x}") for x in ("mp4", "json", "job"))
-        timeline = clips.parent / f"s{s.number}.json"
-        paths = {"scene": file, "timeline": timeline, "clip": new_clip, "report": new_report}
-        job.write_text(json.dumps({**quality, **{k: str(v) for k, v in paths.items()}}))
+        timeline = {"duration": t.duration, "moments": t.moments}
+        paths = {"scene": str(file), "clip": str(new_clip), "report": str(new_report)}
+        job.write_text(json.dumps({**quality, **paths, "timeline": timeline}))
         try:
             done = subprocess.run(
                 [*DRAW, str(job)], capture_output=True, text=True, timeout=SCENE_LIMIT_S, env=_environment(root)
@@ -104,7 +103,7 @@ def _clip(clips: Path, s: Scene, file: Path, t: Timeline, quality: dict, root: P
         except subprocess.TimeoutExpired:
             raise UserError(f"{file.stem}: stopped after {SCENE_LIMIT_S} s without finishing") from None
         if done.returncode:
-            raise UserError(f"{file.stem} failed:\n{done.stderr.strip()[-3000:]}")
+            raise UserError(f"{file.stem} failed (exit code {done.returncode}):\n{done.stderr.strip()[-3000:]}")
         new_clip.rename(clip)
         new_report.rename(report)
     return clip, json.loads(report.read_text())
@@ -119,13 +118,18 @@ def _environment(root: Path) -> dict[str, str]:
     return {**os.environ, "LD_LIBRARY_PATH": f"{local}:{rest}" if rest else str(local)}
 
 
+def image_times(t: Timeline) -> dict[str, float]:
+    """When to take each moment's image: at the end of its motion, before the next one's visuals."""
+    ends = [s - scene.LEAD_S - 0.05 for s in list(t.moments.values())[1:]] + [t.duration - 0.2]
+    return {name: round(max(s, end), 2) for (name, s), end in zip(t.moments.items(), ends)}
+
+
 def _save_frames(folder: Path, clips: list[Path], timelines: list[Timeline]) -> None:
     folder.mkdir(exist_ok=True)
     for old in folder.glob("s*.png"):
         old.unlink()
     for clip, t in zip(clips, timelines):
-        for i, (name, seconds) in enumerate(t.moments.items(), 1):
-            at = min(seconds + FRAME_DELAY_S, t.duration - 0.2)
+        for i, (name, at) in enumerate(image_times(t).items(), 1):
             _ffmpeg("-ss", f"{at:.2f}", "-i", clip, "-frames:v", "1", folder / f"s{t.scene}-{i}-{name}.png")
 
 

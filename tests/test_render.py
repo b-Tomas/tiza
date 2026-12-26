@@ -8,6 +8,7 @@ import pytest
 
 from tiza import cli, render
 from tiza.project import UserError
+from tiza.timing import Timeline
 
 SAMPLE = Path(__file__).parent / "fixtures/sample"
 
@@ -121,6 +122,17 @@ def test_draft_saves_one_image_per_moment(video):
         "s01-4-apagarse.png",
         "s02-1-constante.png",
     ]
+
+
+def test_image_is_taken_once_the_moments_motion_is_over():
+    timeline = Timeline("01", 9.0, {"a": 1.0, "b": 5.0, "c": 5.1}, Path())
+    assert render.image_times(timeline) == {"a": 4.65, "b": 5.0, "c": 8.8}
+
+
+def test_scene_that_dies_without_a_message_shows_its_exit_code(video):
+    video.scene.write_text("CRASH")
+    with pytest.raises(UserError, match="s01_perdidas.*139"):
+        video.render()
 
 
 @pytest.mark.slow

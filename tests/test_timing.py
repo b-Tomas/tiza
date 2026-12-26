@@ -76,5 +76,6 @@ def test_moment_uses_its_second_word_when_the_first_was_not_located(tmp_path):
 
 def test_moment_with_neither_word_located_is_an_error(tmp_path):
     clips = clips_for(tmp_path, SCENE, words=(0.0, None, None, 1.0))
-    with pytest.raises(UserError, match="scene 01.*dos tres"):
+    with pytest.raises(UserError, match="scene 01.*dos tres") as e:
         build_timeline(tmp_path, SCENE, clips)
+    assert str(clips[0].audio) in str(e.value)

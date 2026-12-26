@@ -45,7 +45,7 @@ def build_timeline(folder: Path, scene: Scene, clips: list[Clip]) -> Timeline:
             if not near:
                 raise UserError(
                     f"scene {scene.number}: couldn't find «{m.phrase}» in the audio; "
-                    "tie that moment to other words"
+                    f"tie that moment to other words, or, if the voice came out wrong, delete {clip.audio} and its .json"
                 )
             moments[m.name] = start + near[0]
         parts.append(decode(clip.audio, RATE))

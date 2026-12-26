@@ -13,7 +13,7 @@ Open every image, one by one, next to its moment in the script. For each one, ch
 - **Consistent:** the same thing keeps its color, name and place between scenes.
 - **Alive:** the picture changes along with the explanation, and nothing stays after it stops being useful.
 
-An image is taken 0.8 seconds after its moment, so an animation may still be running. A half-drawn curve isn't a problem.
+Each image is taken just before the next moment starts, so what that moment draws should be finished.
 
 **Serious:** wrong, unreadable, or misleading. **Minor:** it could look better.
 

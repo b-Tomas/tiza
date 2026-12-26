@@ -55,7 +55,7 @@ Give it to the [writer](roles/writer.md). In: `outline.md`, the notes, `conventi
 ### 6. Review rounds
 Three reviewers in parallel: the [fact checker](roles/fact-checker.md), the [teacher](roles/teacher.md) and the [Spanish editor](roles/spanish-editor.md). In: `script.md`, `outline.md`, the notes and material, `conventions.md`, `calculations.py`, `style/spanish.md`. Out: `reviews/r<N>-<role>.md`.
 
-- Give the writer all the findings together. It fixes the script and answers each one. Nobody else edits the narration.
+- Give the writer all the findings together. It fixes the script and answers each one. What follows `=== ANSWERS ===` in its reply goes in `reviews/r<N>-answers.md`, not in `script.md`. Nobody else edits the narration.
 - If the writer rejects a serious finding, check it yourself against the material and decide.
 - Repeat with fresh reviewers until nothing serious is left, or after three rounds.
 - After the last edit, run the fact checker once more on what changed.
@@ -64,7 +64,7 @@ Three reviewers in parallel: the [fact checker](roles/fact-checker.md), the [tea
 ### 7. Voice
 Run `tiza voice <folder>`. It prints when each moment falls. If it can't find a phrase in the audio, tie that moment to other words. There's a daily limit on voice requests, so finish the reviews first. If it runs out, what's done is kept, and the same command continues later.
 
-Look at the times. More than about 8 seconds with no moment, outside a pause, usually means the viewer has nothing to look at. Add a moment. That doesn't use voice requests.
+Look at the times. More than about 8 seconds with no moment, outside a pause, usually means the viewer has nothing to look at. Add a moment. That doesn't use voice requests, as long as the paragraphs stay exactly as they are: splitting or joining them generates the voice again.
 
 ### 8. Scenes
 One [animator](roles/animator.md) per scene, in parallel. In: the scene's part of `script.md`, its moment times, `calculations.py`, `conventions.md`, and a scene already made for this video if there is one. Out: `scenes/s<NN>_<name>.py`.

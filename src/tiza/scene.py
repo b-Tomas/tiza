@@ -62,10 +62,15 @@ class VideoScene(MovingCameraScene):
             self.problems.append(f"`{name}` is {late:.1f} s late")
         self._wait_until(self._current - LEAD_S)
 
-    def show(self, name: str, *animations, t: float = 0.6) -> None:
-        """Play the animations when `name` is said, shortened to end before the next moment."""
+    def show(self, name: str, *animations, t: float | None = 0.6) -> None:
+        """Play the animations when `name` is said, shortened to end before the next moment.
+
+        With t=None they last until the next moment. Don't pass t=self.remaining():
+        Python works it out before the wait, so it would be the time until *this* moment.
+        """
         self.at(name)
-        self.play(*animations, run_time=min(t, self.remaining()))
+        room = self.remaining()
+        self.play(*animations, run_time=room if t is None else min(t, room))
 
     def remaining(self) -> float:
         """Seconds until the next moment's visuals start, or until the scene ends."""

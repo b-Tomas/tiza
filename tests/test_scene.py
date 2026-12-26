@@ -18,13 +18,12 @@ def draw(tmp_path):
         (tmp_path / "scenes").mkdir()
         scene = tmp_path / "scenes/s01_prueba.py"
         scene.write_text(HEADER + "".join(f"        {line}\n" for line in body))
-        (tmp_path / "timeline.json").write_text(json.dumps({"duration": duration, "moments": moments}))
         clip, report, job = (tmp_path / n for n in ("clip.mp4", "report.json", "job.json"))
         job.write_text(
             json.dumps(
                 {
                     "scene": str(scene),
-                    "timeline": str(tmp_path / "timeline.json"),
+                    "timeline": {"duration": duration, "moments": moments},
                     "height": 480,
                     "fps": FPS,
                     "codec": "libx264",
@@ -74,6 +73,15 @@ def test_remaining_reaches_the_next_moment(draw):
     )
     assert problems == []
     assert float(done.stdout.split()[-1]) == pytest.approx(1.7, abs=1 / FPS)
+
+
+def test_show_can_last_until_the_next_moment(draw):
+    done, problems, _ = draw(
+        ['self.show("uno", FadeIn(Dot()), t=None)', "print('t', self.time)"], {"uno": 1.0, "dos": 2.5}
+    )
+    assert problems == []
+    # The wait and the motion each round up to a whole frame.
+    assert float(done.stdout.split()[-1]) == pytest.approx(2.2, abs=2 / FPS)
 
 
 def test_late_visual_is_reported(draw):

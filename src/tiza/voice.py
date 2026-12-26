@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+import http.client
 import json
 import re
 import subprocess
@@ -81,22 +82,29 @@ class Gemini:
     def _request(self, body: dict) -> dict:
         headers = {"x-goog-api-key": self.key, "Content-Type": "application/json"}
         request = urllib.request.Request(self.url, json.dumps(body).encode(), headers)
-        failures = 0
+        failures = waits = 0
         while True:
             try:
                 with urllib.request.urlopen(request, timeout=300) as reply:
                     return json.load(reply)
             except urllib.error.HTTPError as e:
-                message = e.read().decode(errors="replace").replace(self.key, "***")[:500]
+                message = e.read().decode(errors="replace").replace(self.key, "***")
                 if e.code == 429 and "per day" in message:
                     raise UserError("today's Gemini voice limit is used up; run this again tomorrow") from None
                 wait = re.search(r"retry in ([\d.]+)\s*s", message)
-                if e.code == 429 and wait:
-                    time.sleep(float(wait[1]) + 1)
+                if e.code == 429 and wait and waits < 5:
+                    seconds = float(wait[1]) + 1
+                    print(f"waiting {seconds:.0f} s for Gemini's limit per minute", flush=True)
+                    time.sleep(seconds)
+                    waits += 1
                     continue
-                problem, temporary = f"Gemini answered {e.code}: {message}", e.code in (429, 500, 503)
-            except OSError as e:  # no network, or the connection dropped
-                problem, temporary = f"couldn't reach Gemini: {e}", True
+                problem = f"Gemini answered {e.code}: {message[:500]}"
+                temporary = e.code in (500, 503)
+            except urllib.error.URLError as e:
+                problem, temporary = f"couldn't reach Gemini: {e.reason}", True
+            except (OSError, http.client.HTTPException) as e:
+                # The request got there, so trying again could spend another of the day's requests.
+                problem, temporary = f"the connection was cut before the voice arrived: {e!r}", False
             if not temporary or failures == 3:
                 raise UserError(problem)
             time.sleep(5 * 2**failures)
@@ -108,7 +116,7 @@ def get_source(settings: dict) -> VoiceSource:
     if voice["source"] == "silent":
         return Silent()
     if voice["source"] == "gemini":
-        key = load_env(settings["root"]).get("GEMINI_API_KEY")
+        key = load_env(settings["root"]).get("GEMINI_API_KEY", "").strip()
         if not key:
             raise UserError("GEMINI_API_KEY is missing; add it to .env")
         return Gemini(voice["model"], voice["voice"], key)

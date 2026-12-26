@@ -9,4 +9,4 @@ class LazoAbierto(VideoScene):
         y = Text("calor", font_size=LABEL, color=MUTED).next_to(axes, UP, aligned_edge=LEFT)
         self.add(axes, x, y)
         line = axes.plot(lambda t: 1, color=ACCENT)
-        self.show("constante", Create(line), t=self.remaining())
+        self.show("constante", Create(line), t=None)
