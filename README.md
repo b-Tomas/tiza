@@ -45,13 +45,13 @@ Linux, [uv](https://docs.astral.sh/uv/), ffmpeg, LaTeX with dvisvgm, the Noto Sa
 Ubuntu:
 
 ```
-sudo apt install build-essential pkg-config libcairo2-dev libpango1.0-dev ffmpeg texlive-latex-extra dvisvgm fonts-noto-core
+sudo apt install git build-essential pkg-config libcairo2-dev libpango1.0-dev ffmpeg texlive-latex-extra dvisvgm fonts-noto-core
 ```
 
 Arch:
 
 ```
-sudo pacman -S --needed base-devel cairo pango ffmpeg texlive-latexextra dvisvgm noto-fonts
+sudo pacman -S --needed git base-devel cairo pango ffmpeg texlive-latexextra dvisvgm noto-fonts
 ```
 
 Then install Tiza and see what's still missing:
