@@ -15,7 +15,7 @@ The free voice allows 3 requests a minute and 10 a day. Each scene is one reques
 
 ## Roles that run on another model
 
-Run these as commands instead of handing them to a worker. Put the role file and every input, each under its file name, in one text file. If the command fails, stop and say so. Don't switch models silently.
+Run these as commands instead of handing them to a worker. Put the role file and every input, each under its file name, in one text file. Run the command in the background from an empty folder, and save what it prints to a new file. Replace `script.md` only once that file is complete. If the command fails twice, stop and say so. Don't switch models silently.
 
 | Role | Command | Limit |
 |---|---|---|
