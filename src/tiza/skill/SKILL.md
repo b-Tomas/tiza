@@ -39,24 +39,24 @@ Work in the folder that has the user's material, such as slides and books. Every
         voice/  build/  output/       made by the commands
 ```
 
-Name `<topic>` in lowercase, with no spaces or accents. Write the request, the notes and the outline in the language the user writes in. If `tiza/` already exists, read what's there first and reuse the notes and conventions.
+Name `<topic>` in lowercase, with no spaces or accents. Write the request and the outline in the language the user writes in, and the notes and conventions in the language of the material. If `tiza/` already exists, read what's there first and reuse the notes and conventions.
 
 ## Steps
 
 ### 1. Request
-You need the topic, the material, what the user already knows, and where they're stuck. If the last two are missing, ask once and wait for the answer. If they'd rather not say, assume something reasonable. If they don't write in Spanish, tell them now that the video will be in Spanish. Then write it all in `request.md`, including what you assumed.
+You need the topic, the material, what the user already knows, and where they're stuck. If the last two are missing, ask once and wait for the answer. If they'd rather not say, assume something reasonable. If they don't write in Spanish, tell them now that the video will be in Spanish. Then write it all in `request.md`, with the length if they asked for one, and what you assumed.
 
 ### 2. Research
 Split the material and give each part to a [researcher](roles/researcher.md). In: the part, `request.md`. Out: `notes/<source>.md`. Skip parts that already have notes covering the topic. Write or update `conventions.md` from what they report.
 
 ### 3. Outline
-Write `outline.md`: the question the video answers, the ideas in order with why each follows from the one before, the example used throughout, what it assumes, and what it leaves out.
+Write `outline.md`: the question the video answers, the ideas in order with why each follows from the one before, the example used throughout, what it assumes, what it leaves out, and how long the video should be.
 
-- Aim for 10 minutes or less. If it needs more, propose splitting it into several videos, all in this one outline.
+- Use the length the user asked for. Otherwise, aim for 10 minutes or less. If it needs more, propose splitting it into several videos, all in this one outline.
 - The material leads. If something comes from outside it, say so in the outline.
-- Have the [teacher](roles/teacher.md) review the outline. In: `request.md`, `outline.md`. Out: `<video>/reviews/outline-teacher.md`. Fix what it finds.
+- Have the [teacher](roles/teacher.md) review the outline. In: `request.md`, `outline.md`. Out: `<video>/reviews/outline-teacher.md`. Fix what it finds. If anything was serious, have a fresh teacher review it once more.
 
-**Then show the outline to the user and stop. Go on only after they approve it.** If it changes later, show it again. With several videos, make one, and wait for the go-ahead before the next.
+**Then show the user a short version of the outline, with what it leaves out, what comes from outside the material, and where the file is. Stop there. Go on only after they approve it.** If it changes later, show it again. With several videos, make one, and wait for the go-ahead before the next.
 
 ### 4. Calculations
 Write `calculations.py` with every number and curve the video uses, and make it print them. Run it with `uv run --no-project --with numpy <folder>/calculations.py`. Nobody types a computed value by hand after this.

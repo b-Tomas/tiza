@@ -11,7 +11,7 @@ Judge whether someone would understand the topic after watching this once.
 - A result with no reason, or a number with no calculation.
 - A step that seems obvious to the author and isn't.
 
-Then answer the outline's main question using only the script, and cite the line behind each part of your answer. If you can't, that's a finding.
+Then answer the outline's main question using only what the video will say, and cite the line behind each part of your answer. If you can't, that's a finding.
 
 **Then, be the teacher.** Look for:
 
@@ -33,4 +33,4 @@ Problem: what happens to the viewer there, and why
 Answer:
 ```
 
-Leave `Answer:` empty. Don't rewrite the narration. If you find nothing, write your answer to the main question.
+When there's only an outline, `Where` is the number or name of the idea. Leave `Answer:` empty. Don't rewrite the narration. If you find nothing, write your answer to the main question.

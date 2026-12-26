@@ -38,7 +38,7 @@ Fuentes: handout p.1; calculado
 - Cada escena termina con sus fuentes: `archivo p.N`, `calculado` o `externo <dirección>`.
 - En la narración no van dos puntos, punto y coma ni rayas.
 
-**Medidas:** se dicen unas 180 palabras por minuto. Para diez minutos, entre 6 y 8 escenas y no más de 2 pausas en el medio de una escena, porque cada escena y cada una de esas pausas gastan un pedido de voz y hay 10 por día. Una pausa al final de una escena no gasta ninguno.
+**Medidas:** el esquema dice cuánto dura el video, y se dicen unas 180 palabras por minuto. Cada escena dura alrededor de un minuto o un poco más. Para diez minutos, entre 6 y 8 escenas y no más de 2 pausas en el medio de una escena, porque cada escena y cada una de esas pausas gastan un pedido de voz y hay 10 por día. Una pausa al final de una escena no gasta ninguno.
 
 ## Cuando recibís observaciones
 
