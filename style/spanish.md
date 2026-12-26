@@ -31,6 +31,10 @@ De un guion que Tomás escuchó y le pareció bien, en diciembre de 2026. Explic
 
 > Una parte de la explicación está en cómo empuja el controlador. Mientras la antena no llegó a los treinta grados, el error sigue siendo positivo y el motor sigue empujando hacia adelante. Con una ganancia alta ese empuje es grande durante casi todo el recorrido, así que la antena llega a los treinta grados con mucha velocidad y sigue de largo por inercia. Lo único que la frena en ese trayecto es el rozamiento del motor, y el rozamiento no cambia cuando subimos la ganancia.
 
+Del video de prueba, que Tomás vio y aprobó. Cada oración sigue de la anterior, y los números quedan en la pantalla.
+
+> Cuando la habitación se calienta, crece la diferencia y se pierde más calor por segundo. Como entra siempre lo mismo, queda menos para calentar y la temperatura sube más despacio.
+
 ## Ejemplos rechazados
 
 > Afuera hace 10 grados, así que la habitación tiene que estar 12 grados por encima del exterior.
