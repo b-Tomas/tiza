@@ -61,6 +61,13 @@ uv tool install --managed-python --python 3.12 git+https://github.com/b-Tomas/ti
 tiza doctor
 ```
 
+That installs a copy, which you update with `uv tool upgrade tiza`. If you want to change Tiza itself, install it from your own clone instead. The command then uses the code in that folder, so your changes work right away:
+
+```
+git clone https://github.com/b-Tomas/tiza
+uv tool install --managed-python --python 3.12 --editable ./tiza
+```
+
 If the shell can't find `tiza`, run `uv tool update-shell` and open a new terminal.
 
 If `tiza doctor` says a tool doesn't start because it can't find a library, a system update probably replaced that library. Until your system fixes it, put a link with the old name in `~/.config/tiza/lib/`, where Tiza looks first. For example, when `dvisvgm` needed an old name of `libwoff2enc`:
