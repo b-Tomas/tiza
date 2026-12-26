@@ -4,8 +4,9 @@ import argparse
 import sys
 from pathlib import Path
 
-from tiza.project import UserError
+from tiza.project import UserError, load_settings
 from tiza.script import parse_script
+from tiza.voice import Silent, get_source, voice_video
 
 WORDS_PER_MINUTE = 180  # measured on the Gemini voice
 
@@ -17,12 +18,25 @@ def check(args: argparse.Namespace) -> None:
     print(f"script ok: {len(scenes)} scenes, {len(blocks)} voice requests, about {minutes:.1f} min")
 
 
+def voice(args: argparse.Namespace) -> None:
+    scenes = parse_script(args.folder / "script.md")
+    source = Silent() if args.silent else get_source(load_settings())
+    for timeline in voice_video(args.folder, scenes, source):
+        print(f"scene {timeline.scene}: {timeline.duration:.1f} s")
+        for name, seconds in timeline.moments.items():
+            print(f"  {seconds:6.2f}  {name}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="tiza", description="Make narrated, animated videos.")
     commands = parser.add_subparsers(dest="command", required=True)
     p = commands.add_parser("check", help="check script.md and report every problem")
     p.add_argument("folder", type=Path)
     p.set_defaults(run=check)
+    p = commands.add_parser("voice", help="generate the missing voice and time every moment")
+    p.add_argument("folder", type=Path)
+    p.add_argument("--silent", action="store_true", help="use silence instead of the real voice")
+    p.set_defaults(run=voice)
     args = parser.parse_args(argv)
     try:
         args.run(args)
