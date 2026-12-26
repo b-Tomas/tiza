@@ -67,6 +67,8 @@ Run `tiza voice <folder>`. It prints when each moment falls. If it can't find a 
 
 Look at the times. More than about 8 seconds with no moment, outside a pause, usually means the viewer has nothing to look at. Add a moment. That doesn't use voice requests, as long as the paragraphs stay exactly as they are: splitting or joining them generates the voice again.
 
+Check the end too. A scene stops 0.6 seconds after its last word, so a moment on the last words is barely seen. Tie it to earlier words, or end the scene with a pause, which uses no voice request there. The last scene always ends with one.
+
 ### 8. Scenes
 One [animator](roles/animator.md) per scene. In: `script.md`, the scene's moment times, `calculations.py`, `conventions.md`, `drawings.py` and the scenes already made. Out: `scenes/s<NN>_<name>.py`.
 

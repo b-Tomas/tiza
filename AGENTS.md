@@ -11,7 +11,7 @@ Makes narrated, animated explainer videos from a topic and course material. Agen
 - `tiza render <folder>`: draw what changed and make a draft. `--final` makes the full-quality video.
 - `--silent` on the last two uses silence instead of the voice, and spends no requests.
 
-The free voice allows 3 requests a minute and 10 a day. Each scene is one request, plus one for each pause.
+The free voice allows 3 requests a minute and 10 a day. Each scene is one request, plus one for each pause that isn't at its end.
 
 ## Roles that run on another model
 

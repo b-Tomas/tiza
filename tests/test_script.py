@@ -19,6 +19,11 @@ def parse(tmp_path):
     return run
 
 
+def test_pause_at_the_end_of_a_scene_makes_no_voice_request(parse):
+    scene = parse("Sube.\n- pausa 3 → `final`: x")
+    assert [b.pause for b in scene.blocks] == [(3.0, "final")]
+
+
 def test_sample_parses():
     a, b = parse_script(SAMPLE / "script.md")
     assert (a.number, a.name, b.number, b.name) == ("01", "Perdidas", "02", "LazoAbierto")

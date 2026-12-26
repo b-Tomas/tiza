@@ -34,11 +34,11 @@ Fuentes: handout p.1; calculado
 - Los párrafos van sueltos, y debajo de cada uno sus momentos.
 - Un **momento** une palabras exactas del párrafo de arriba con lo que aparece en pantalla cuando se dicen. Van en el orden en que se dicen. El nombre entre comillas invertidas no se repite en la escena y no lleva espacios.
 - Poné un momento cada cuatro a ocho segundos, y que muestre algo que ayude a entender. Lo que se ve tiene que poder dibujarse con figuras, flechas, curvas, fórmulas y poco texto.
-- Una **pausa** es un silencio de pocos segundos para que la persona piense una respuesta o mire cómo termina un movimiento.
+- Una **pausa** es un silencio de pocos segundos para que la persona piense una respuesta o mire cómo termina un movimiento. La última escena termina siempre con una de 3 segundos, para que se llegue a ver el final.
 - Cada escena termina con sus fuentes: `archivo p.N`, `calculado` o `externo <dirección>`.
 - En la narración no van dos puntos, punto y coma ni rayas.
 
-**Medidas:** se dicen unas 180 palabras por minuto. Para diez minutos, entre 6 y 8 escenas y no más de 2 pausas en total, porque cada escena y cada pausa gastan un pedido de voz y hay 10 por día.
+**Medidas:** se dicen unas 180 palabras por minuto. Para diez minutos, entre 6 y 8 escenas y no más de 2 pausas en el medio de una escena, porque cada escena y cada una de esas pausas gastan un pedido de voz y hay 10 por día. Una pausa al final de una escena no gasta ninguno.
 
 ## Cuando recibís observaciones
 
