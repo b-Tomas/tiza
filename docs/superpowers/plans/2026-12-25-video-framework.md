@@ -4,7 +4,7 @@
 
 **Goal:** Three commands plus plain-Markdown agent instructions that turn a topic and course material into a narrated, animated video.
 
-**Architecture:** A Python package, `videokit`, does the mechanical part: it parses and checks the script, generates voice with word times, draws scenes in parallel with Manim, and joins them. Files on disk are the only state. A Markdown skill tells any agent how to research, write, review and animate.
+**Architecture:** A Python package, `tiza`, does the mechanical part: it parses and checks the script, generates voice with word times, draws scenes in parallel with Manim, and joins them. Files on disk are the only state. A Markdown skill tells any agent how to research, write, review and animate.
 
 **Tech Stack:** Python 3.12, uv, Manim Community 0.22.1, faster-whisper 1.2.1, num2words 0.5.14, ffmpeg, LaTeX, pytest.
 
@@ -34,10 +34,10 @@
 ## File Structure
 
 ```
-pyproject.toml  videokit.toml  .gitignore  AGENTS.md
+pyproject.toml  tiza.toml  .gitignore  AGENTS.md
 style/spanish.md  style/banned-es.txt
 skills/make-video/SKILL.md  skills/make-video/roles/*.md
-src/videokit/
+src/tiza/
   cli.py       check, voice, render: argument parsing only
   project.py   settings, .env, UserError
   script.py    parse script.md, check it
@@ -55,12 +55,12 @@ A video is any folder with a `script.md`. The agent creates it as `subjects/<sub
 
 ### Task 1: Project and script
 
-**Files:** Create `pyproject.toml`, `.gitignore`, `videokit.toml`, `style/banned-es.txt`, `src/videokit/{project,script,cli}.py`, `tests/test_script.py`, `tests/fixtures/sample/script.md`
+**Files:** Create `pyproject.toml`, `.gitignore`, `tiza.toml`, `style/banned-es.txt`, `src/tiza/{project,script,cli}.py`, `tests/test_script.py`, `tests/fixtures/sample/script.md`
 
 **Interfaces (produces):**
 ```python
 class UserError(Exception): ...
-def load_settings() -> dict                      # nearest parent videokit.toml, plus "root": Path
+def load_settings() -> dict                      # nearest parent tiza.toml, plus "root": Path
 def load_env(root: Path) -> dict[str, str]       # .env; the real environment wins
 @dataclass(frozen=True)
 class Moment: phrase: str; name: str; word: int  # word = index in block.words
@@ -69,9 +69,9 @@ class Block:  text: str; moments: tuple[Moment, ...]; pause: tuple[float, str] |
 class Scene:  number: str; name: str; blocks: tuple[Block, ...]; source_text: str        # its section of script.md
 def parse_script(path: Path) -> list[Scene]      # raises UserError listing every problem at once, with line numbers
 ```
-Command: `video check <folder>`.
+Command: `tiza check <folder>`.
 
-`videokit.toml`:
+`tiza.toml`:
 ```toml
 [voice]
 source = "gemini"
@@ -118,7 +118,7 @@ def test_banned_phrase_ignores_case_and_accents(): ...
 
 ### Task 2: Voice contract, word times and timeline
 
-**Files:** Create `src/videokit/voice.py`, `src/videokit/timing.py`, `tests/test_voice.py`, `tests/test_timing.py`. Use the existing `tests/fixtures/align/`.
+**Files:** Create `src/tiza/voice.py`, `src/tiza/timing.py`, `tests/test_voice.py`, `tests/test_timing.py`. Use the existing `tests/fixtures/align/`.
 
 **Interfaces (produces):**
 ```python
@@ -136,7 +136,7 @@ LEAD_IN_S, TAIL_S = 0.4, 0.6
 class Timeline: scene: str; duration: float; moments: dict[str, float]; audio: Path   # pauses are moments too
 def build_timeline(folder: Path, scene: Scene, clips: list[Clip]) -> Timeline   # build/s<NN>.json and .wav
 ```
-Command: `video voice <folder> [--silent]`. Cache: `voice/<key>.opus` and `.json`, where the key is a hash of the text and `settings()`.
+Command: `tiza voice <folder> [--silent]`. Cache: `voice/<key>.opus` and `.json`, where the key is a hash of the text and `settings()`.
 
 - [ ] **Step 1: Failing tests**
 ```python
@@ -163,7 +163,7 @@ def test_moment_with_neither_word_located_is_an_error()    # names scene and phr
 
 ### Task 3: Gemini voice
 
-**Files:** Modify `src/videokit/voice.py`. Create `tests/test_gemini.py`
+**Files:** Modify `src/tiza/voice.py`. Create `tests/test_gemini.py`
 
 **Interfaces:** Produces `class Gemini` implementing `VoiceSource`; `synthesize` returns `None`.
 
@@ -179,12 +179,12 @@ def test_503_retries_three_times()
 def test_error_messages_never_contain_the_key()
 ```
 - [ ] **Step 2:** Implement with `urllib`, one request at a time. Tests pass.
-- [ ] **Step 3:** Real check: `uv run video voice tests/fixtures/sample`. Expect three `.opus` files and moment times printed in order. Uses 3 of the day's 10 requests.
+- [ ] **Step 3:** Real check: `uv run tiza voice tests/fixtures/sample`. Expect three `.opus` files and moment times printed in order. Uses 3 of the day's 10 requests.
 - [ ] **Step 4:** Commit: `feat: gemini voice`.
 
 ### Task 4: Scenes synced to the voice
 
-**Files:** Create `src/videokit/scene.py`, `src/videokit/draw.py`, `tests/test_scene.py`, `tests/fixtures/sample/scenes/s01_perdidas.py`, `s02_lazo_abierto.py`
+**Files:** Create `src/tiza/scene.py`, `src/tiza/draw.py`, `tests/test_scene.py`, `tests/fixtures/sample/scenes/s01_perdidas.py`, `s02_lazo_abierto.py`
 
 **Interfaces (produces):**
 ```python
@@ -193,7 +193,7 @@ class VideoScene(MovingCameraScene):        # authors implement animate(self), n
     def show(self, name: str, *animations, t: float = 0.6) -> None   # at() + play, shortened to fit before the next moment
     def remaining(self) -> float            # seconds until the next moment, or the scene's end
 ```
-`python -m videokit.draw <job.json>` draws one scene and writes the clip plus a list of problems. The job has the scene file, timeline, size, fps, codec, options and output path. The video folder goes on `sys.path`, so scenes can `from calculations import ...`. The base scene waits until the timeline's duration at the end.
+`python -m tiza.draw <job.json>` draws one scene and writes the clip plus a list of problems. The job has the scene file, timeline, size, fps, codec, options and output path. The video folder goes on `sys.path`, so scenes can `from calculations import ...`. The base scene waits until the timeline's duration at the end.
 
 - [ ] **Step 1: Failing tests** (slow, draft quality, small fixtures)
 ```python
@@ -208,10 +208,10 @@ def test_unknown_moment_is_an_error_listing_valid_names()
 
 ### Task 5: Render
 
-**Files:** Create `src/videokit/render.py`, `tests/test_render.py`
+**Files:** Create `src/tiza/render.py`, `tests/test_render.py`
 
 **Interfaces (produces):** `render(folder: Path, final: bool, silent: bool) -> Path`
-Command: `video render <folder> [--final] [--silent]`. It generates any missing voice first.
+Command: `tiza render <folder> [--final] [--silent]`. It generates any missing voice first.
 
 Clips are cached at `build/clips/<key>.mp4`. The key covers the scene file, the scene's section of the script, its timeline, `calculations.py`, `scene.py`, quality and the `[render]` settings except `parallel`.
 
@@ -224,16 +224,16 @@ def test_half_written_clip_is_never_reused()
 def test_final_refuses_while_a_scene_has_problems()
 def test_sample_end_to_end_silent()                          # slow: audio and picture lengths match within a frame
 ```
-- [ ] **Step 2:** Implement. One `videokit.draw` process per scene, `parallel` at a time. Trim or pad each scene's audio to its clip's length, join with `-c copy`, then normalize the audio to -16 LUFS. Output: `output/<topic>-<video>[-borrador][-mudo].mp4`.
+- [ ] **Step 2:** Implement. One `tiza.draw` process per scene, `parallel` at a time. Trim or pad each scene's audio to its clip's length, join with `-c copy`, then normalize the audio to -16 LUFS. Output: `output/<topic>-<video>[-borrador][-mudo].mp4`.
 - [ ] **Step 3:** A draft also writes one image per moment, 0.8 s after it, to `build/frames/s<NN>-<moment>.png`. Look at the sample's.
-- [ ] **Step 4:** Time six copies of the sample scene at 1080p, once each with `libx264` and `h264_nvenc`, at `parallel` 4 and 8. Put the fastest in `videokit.toml`, with a comment giving the four times. In one earlier run NVENC used 60% less CPU, but was slower alone and made files 7 times bigger, so set a quality that gives a similar size.
+- [ ] **Step 4:** Time six copies of the sample scene at 1080p, once each with `libx264` and `h264_nvenc`, at `parallel` 4 and 8. Put the fastest in `tiza.toml`, with a comment giving the four times. In one earlier run NVENC used 60% less CPU, but was slower alone and made files 7 times bigger, so set a quality that gives a similar size.
 - [ ] **Step 5:** Commit: `feat: parallel cached rendering`.
 
 ### Task 6: Agent instructions
 
 **Files:** Create `AGENTS.md`, `skills/make-video/SKILL.md`, `style/spanish.md`, `tests/test_skill.py`, and `skills/make-video/roles/`: `researcher`, `writer`, `fact-checker`, `teacher`, `spanish-editor`, `animator`, `picture-reviewer` (`.md`)
 
-- [ ] **Step 1: Failing tests:** every role file is linked from SKILL.md and every link exists; every `video ...` command mentioned exists; no file under `skills/` names a harness or a model.
+- [ ] **Step 1: Failing tests:** every role file is linked from SKILL.md and every link exists; every `tiza ...` command mentioned exists; no file under `skills/` names a harness or a model.
 - [ ] **Step 2:** Write `SKILL.md`, at most 150 lines: request, research, outline, **stop until the user approves the outline**, script and `calculations.py`, review rounds, voice, scenes, draft, picture review, final, report in the chat. Each step gives the role, its input files and the file it writes. It must also say:
   - Hand each role to a fresh worker with whatever the harness offers. If `AGENTS.md` gives a command for that role, run that command instead. With no workers, do the roles one at a time, saving each result before the next.
   - Reviewers write `reviews/r<N>-<role>.md`: exact passage, problem, serious or minor. The writer answers each one in the same file. Stop when nothing serious is left, or after three rounds.
