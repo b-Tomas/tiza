@@ -56,7 +56,7 @@ sudo pacman -S --needed base-devel cairo pango ffmpeg texlive-latexextra dvisvgm
 Then install Tiza and see what's still missing:
 
 ```
-uv tool install git+https://github.com/b-Tomas/tiza
+uv tool install --python 3.12 git+https://github.com/b-Tomas/tiza
 tiza doctor
 ```
 
