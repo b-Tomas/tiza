@@ -90,7 +90,7 @@ def test_per_minute_limit_waits_and_continues(server, scenes, tmp_path):
 
 def test_daily_limit_stops_keeps_finished_blocks_and_resumes(server, scenes, tmp_path):
     server.replies = [audio_reply(), error(429, "limit: 10 requests per day. Please retry in 5s")]
-    with pytest.raises(UserError, match="(?s)today.*2 of 3"):
+    with pytest.raises(UserError, match="(?s)today.*--voice edge.*2 of 3"):
         voice_video(tmp_path, scenes, server.source)
     assert server.waits == [] and len(server.requests) == 2
     voice_video(tmp_path, scenes, server.source)

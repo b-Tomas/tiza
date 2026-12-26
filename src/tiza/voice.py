@@ -16,7 +16,7 @@ from typing import Protocol
 
 from tiza.project import UserError, config_dir, load_env
 from tiza.script import Block, Scene
-from tiza.timing import RATE, Timeline, build_timeline, decode, locate
+from tiza.timing import RATE, Timeline, build_timeline, decode, locate, match_words
 
 
 class VoiceSource(Protocol):
@@ -46,6 +46,34 @@ class Silent:
             w.setparams((1, 2, RATE, 0, "NONE", ""))
             w.writeframes(bytes(2 * count * RATE // 3))
         return [i / 3 for i in range(count)]
+
+
+class Edge:
+    """Microsoft Edge's read-aloud voices. Free, with no key and no known daily limit, but unofficial."""
+
+    EARLY_S = 0.1  # its word times come this much before the sound; measured on 42 words after a silence
+
+    def __init__(self, voice: str):
+        self.voice = voice
+
+    def settings(self) -> dict:
+        return {"source": "edge", "voice": self.voice}
+
+    def synthesize(self, text: str, out_wav: Path) -> list[float | None]:
+        import aiohttp
+        import edge_tts
+
+        heard = []
+        try:
+            with out_wav.open("wb") as f:  # it's MP3, which ffmpeg recognizes whatever the name
+                for chunk in edge_tts.Communicate(text, self.voice, boundary="WordBoundary").stream_sync():
+                    if chunk["type"] == "audio":
+                        f.write(chunk["data"])
+                    else:
+                        heard.append((chunk["text"], chunk["offset"] / 1e7 + self.EARLY_S))
+        except (edge_tts.exceptions.EdgeTTSException, aiohttp.ClientError, OSError) as e:
+            raise UserError(f"Microsoft's voice service failed: {e!r}. It's unofficial, so it can stop working") from None
+        return match_words(text.split(), heard)
 
 
 class Gemini:
@@ -92,7 +120,7 @@ class Gemini:
             except urllib.error.HTTPError as e:
                 message = e.read().decode(errors="replace").replace(self.key, "***")
                 if e.code == 429 and "per day" in message:
-                    raise UserError("today's Gemini voice limit is used up; run this again tomorrow") from None
+                    raise UserError("today's Gemini voice limit is used up; run this again tomorrow, or add --voice edge for a draft") from None
                 wait = re.search(r"retry in ([\d.]+)\s*s", message)
                 if e.code == 429 and wait and waits < 5:
                     seconds = float(wait[1]) + 1
@@ -113,13 +141,17 @@ class Gemini:
             failures += 1
 
 
-def get_source(settings: dict) -> VoiceSource:
+def get_source(settings: dict, name: str | None = None) -> VoiceSource:
+    """The voice called `name`, or the one in the settings."""
     voice = settings["voice"]
-    if voice["source"] == "silent":
+    name = name or voice["source"]
+    if name == "silent":
         return Silent()
-    if voice["source"] == "gemini":
+    if name == "edge":
+        return Edge(voice["edge_voice"])
+    if name == "gemini":
         return Gemini(voice["model"], voice["voice"], load_env().get("GEMINI_API_KEY", "").strip())
-    raise UserError(f"tiza.toml: unknown voice source '{voice['source']}'; use gemini or silent")
+    raise UserError(f"tiza.toml: unknown voice source '{name}'; use gemini, edge or silent")
 
 
 def voice_video(folder: Path, scenes: list[Scene], source: VoiceSource) -> list[Timeline]:

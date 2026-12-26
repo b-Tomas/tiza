@@ -29,12 +29,14 @@ class Result:
     problems: list[str]
 
 
-def render(folder: Path, final: bool = False, silent: bool = False) -> Result:
+def render(folder: Path, final: bool = False, voice: str | None = None) -> Result:
     folder = folder.resolve()
     settings = load_settings()
     scenes = parse_script(folder / "script.md")
     files = _scene_files(folder, scenes)
-    timelines = voice_video(folder, scenes, Silent() if silent else get_source(settings))
+    source = get_source(settings, voice)
+    silent = isinstance(source, Silent)
+    timelines = voice_video(folder, scenes, source)
     height, fps = FINAL if final else DRAFT
     quality = {
         "height": height,

@@ -3,6 +3,7 @@
 source = "gemini"
 model = "gemini-3.8-flash-lite-tts"
 voice = "es-419-advisor-10"
+edge_voice = "es-AR-TomasNeural"  # for source = "edge" or --voice edge; the other Argentine one is es-AR-ElenaNeural
 
 # The only place that names an encoder. For other hardware, change it here.
 # Measured on 2026-12-25 with an RTX 2000 Ada and 22 CPU threads, eight 10-second scenes at 1080p:

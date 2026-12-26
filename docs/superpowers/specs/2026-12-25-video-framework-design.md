@@ -334,7 +334,7 @@ Scenes never know which source was used. Switching is one setting.
 - **Gemini TTS** is the first real source: model `gemini-3.8-flash-lite-tts`, library voice
   `es-419-advisor-10` (male, Argentine). The user chose it by ear. The user
   chose the free tier. Paid, a 10-minute video costs about 18 US cents from January 2027.
-  ElevenLabs v4 was tested and rejected on cost. Microsoft's standard voices were rejected as robotic.
+  ElevenLabs v4 was tested and rejected on cost. Microsoft's standard voices were rejected as robotic, and added later only for drafts, with `--voice edge`.
 - **Silent placeholder** is the second: silence with estimated word times. It lets
   the pipeline run with no key or network. Its videos are labeled as silent in the
   file name, so they can't be mistaken for finished ones.

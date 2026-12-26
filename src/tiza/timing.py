@@ -67,20 +67,25 @@ def build_timeline(folder: Path, scene: Scene, clips: list[Clip]) -> Timeline:
 
 def locate(audio: Path, words: list[str]) -> list[float | None]:
     """Find when each known word starts. None for the ones that can't be matched."""
-    # Numbers are often written as digits by the model, so both sides use number words.
-    spoken = [(i, s) for i, w in enumerate(words) for s in _spoken(w)]
     model, no_digits = _model()
     segments, _ = model.transcribe(
         decode(audio, 16000), language="es", word_timestamps=True, suppress_tokens=no_digits
     )
-    heard = [(p, w.start) for s in segments for w in s.words if (p := _plain(w.word))]
+    return match_words(words, [(w.word, w.start + BIAS_S) for s in segments for w in s.words])
+
+
+def match_words(words: list[str], heard: list[tuple[str, float]]) -> list[float | None]:
+    """Give each script word the time of the same word in what was heard."""
+    # Numbers can be digits on one side and not on the other, so both use number words.
+    spoken = [(i, s) for i, w in enumerate(words) for s in _spoken(w)]
+    sounds = [(s, start) for text, start in heard for s in _spoken(text)]
     starts: list[float | None] = [None] * len(words)
-    match = SequenceMatcher(None, [s for _, s in spoken], [h for h, _ in heard], autojunk=False)
+    match = SequenceMatcher(None, [s for _, s in spoken], [s for s, _ in sounds], autojunk=False)
     for a, b, size in match.get_matching_blocks():
         for k in range(size):
             i = spoken[a + k][0]
             if starts[i] is None:
-                starts[i] = float(heard[b + k][1]) + BIAS_S
+                starts[i] = float(sounds[b + k][1])
     return starts
 
 

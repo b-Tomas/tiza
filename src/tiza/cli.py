@@ -6,7 +6,7 @@ from pathlib import Path
 
 from tiza.project import SKILL, UserError, config_dir, load_settings
 from tiza.script import parse_script
-from tiza.voice import Silent, get_source, voice_video
+from tiza.voice import get_source, voice_video
 
 WORDS_PER_MINUTE = 180  # measured on the Gemini voice
 
@@ -20,8 +20,7 @@ def check(args: argparse.Namespace) -> None:
 
 def voice(args: argparse.Namespace) -> None:
     scenes = parse_script(args.folder / "script.md")
-    source = Silent() if args.silent else get_source(load_settings())
-    for timeline in voice_video(args.folder, scenes, source):
+    for timeline in voice_video(args.folder, scenes, get_source(load_settings(), args.voice)):
         print(f"scene {timeline.scene}: {timeline.duration:.1f} s")
         for name, seconds in timeline.moments.items():
             print(f"  {seconds:6.2f}  {name}")
@@ -30,7 +29,7 @@ def voice(args: argparse.Namespace) -> None:
 def render(args: argparse.Namespace) -> None:
     from tiza.render import render  # loads Manim, which is slow
 
-    result = render(args.folder, final=args.final, silent=args.silent)
+    result = render(args.folder, final=args.final, voice=args.voice)
     print(result.path)
     for problem in result.problems:
         print(f"problem: {problem}")
@@ -49,6 +48,11 @@ def doctor(args: argparse.Namespace) -> int:
     return 1 if problems else 0
 
 
+def _add_voice_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--voice", choices=("gemini", "edge", "silent"), help="use this voice instead of the one in your settings")
+    p.add_argument("--silent", action="store_const", dest="voice", const="silent", help="the same as --voice silent")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="tiza", description="Make narrated, animated videos.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -57,12 +61,12 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(run=check)
     p = commands.add_parser("voice", help="generate the missing voice and time every moment")
     p.add_argument("folder", type=Path)
-    p.add_argument("--silent", action="store_true", help="use silence instead of the real voice")
+    _add_voice_options(p)
     p.set_defaults(run=voice)
     p = commands.add_parser("render", help="draw what changed and make the video; a draft unless --final")
     p.add_argument("folder", type=Path)
     p.add_argument("--final", action="store_true", help="full quality; refuses if a scene has problems")
-    p.add_argument("--silent", action="store_true", help="use silence instead of the real voice")
+    _add_voice_options(p)
     p.set_defaults(run=render)
     p = commands.add_parser("doctor", help="say what this machine still needs, and where the instructions are")
     p.set_defaults(run=doctor)

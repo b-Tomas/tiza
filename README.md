@@ -24,7 +24,7 @@ The agent has to be able to run commands and look at images. It works best if it
 1. **Research.** Agents take notes from your material, with the page each fact came from.
 2. **Outline.** You approve it, or ask for changes.
 3. **Script.** One agent writes it. Others check the facts, whether a student would follow it, and whether the Spanish sounds natural, for up to three rounds.
-4. **Voice.** Google's Gemini reads it aloud, and Tiza finds when each word is said.
+4. **Voice.** Google's Gemini reads it aloud, and Tiza finds when each word is said. For drafts there's also Microsoft Edge's voice, which sounds more robotic but needs no key.
 5. **Animation.** Each drawing is tied to words in the script, so it appears when they're said. It's all drawn with [Manim](https://www.manim.community).
 6. **Picture review.** Another agent looks at images of every moment and sends back what's wrong.
 
@@ -33,8 +33,8 @@ If the material has a mistake, the video teaches the correct version and the age
 ## What to expect
 
 - **It uses a lot of tokens.** In the one-minute demo, one animator and two picture reviewers used about 600,000 between them, and there were several more agents.
-- **The free voice allows 10 requests a day.** Each scene takes one, so a ten-minute video fits in a day.
-- **Your material goes to the AI service your agent uses**, and the narration goes to Google to make the voice.
+- **The Gemini voice allows 10 free requests a day.** Each scene takes one, so a ten-minute video fits in a day. If you run out, `--voice edge` lets you keep working on a draft.
+- **Your material goes to the AI service your agent uses**, and the narration goes to Google or Microsoft to make the voice.
 - **The longest video made so far is the 74-second demo.**
 - **The agent can get things wrong.** The reviews catch a lot, but don't use a video as your only source.
 
@@ -77,13 +77,15 @@ mkdir -p ~/.config/tiza/lib
 ln -s /usr/lib/libwoff2enc.so ~/.config/tiza/lib/libwoff2enc.so.1.0.2
 ```
 
-The voice needs a free [Gemini API key](https://aistudio.google.com/apikey). Put it in `~/.config/tiza/.env`:
+The Gemini voice needs a free [API key](https://aistudio.google.com/apikey). Put it in `~/.config/tiza/.env`:
 
 ```
 GEMINI_API_KEY=your-key
 ```
 
-The first video also downloads a speech recognition model of about 500 MB, which runs on your computer.
+The first video with that voice also downloads a speech recognition model of about 500 MB, which runs on your computer.
+
+Without a key, add `--voice edge` to `tiza voice` and `tiza render`. It uses Edge's read-aloud service, which Microsoft doesn't offer for this, so it could stop working.
 
 ## If you're an agent
 

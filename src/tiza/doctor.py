@@ -32,7 +32,7 @@ def find_problems() -> list[str]:
     if load_settings()["voice"]["source"] == "gemini" and not load_env().get("GEMINI_API_KEY", "").strip():
         problems.append(
             "there's no GEMINI_API_KEY. Get a free key at https://aistudio.google.com/apikey "
-            f"and put it in {config_dir() / '.env'} as GEMINI_API_KEY=... Without it, only --silent works"
+            f"and put it in {config_dir() / '.env'} as GEMINI_API_KEY=... Without it, use --voice edge or --silent"
         )
     return problems
 

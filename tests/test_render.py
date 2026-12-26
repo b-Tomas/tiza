@@ -27,7 +27,7 @@ def video(tmp_path, monkeypatch):
         def render(self, final=False):
             log = folder / "drawn.txt"
             log.write_text("")
-            self.result = render.render(folder, final=final, silent=True)
+            self.result = render.render(folder, final=final, voice="silent")
             return sorted(log.read_text().split())
 
         def replace(self, file, old, new):

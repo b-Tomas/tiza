@@ -7,7 +7,7 @@ description: Make a narrated, animated explainer video in Spanish from a topic a
 
 The viewer is one person who wants to understand a subject. The video must be correct, easy to follow, and sound like a good teacher. Follow the steps in order.
 
-**Before anything else, run `tiza doctor`.** It says what this computer still needs. Help the user install what's missing, and ask before installing anything yourself. If only the voice key is missing, you can start without it: it's needed in step 7. Never ask for the key in the chat, and never open or print the `.env` file it goes in. Tell the user where that file is.
+**Before anything else, run `tiza doctor`.** It says what this computer still needs. Help the user install what's missing, and ask before installing anything yourself. If only the voice key is missing, you can start without it: it's needed in step 7, and there's a voice without a key for drafts. Never ask for the key in the chat, and never open or print the `.env` file it goes in. Tell the user where that file is.
 
 This folder comes with Tiza. Read it, but don't change it. The user's own files are in the settings folder. `tiza doctor` says which of these exist:
 
@@ -76,6 +76,8 @@ Three reviewers in parallel: the [fact checker](roles/fact-checker.md), the [tea
 
 ### 7. Voice
 Run `tiza voice <folder>`. It prints when each moment falls. The first time, it also downloads a speech recognition model of about 500 MB. If it can't find a phrase in the audio, tie that moment to other words. There's a daily limit on voice requests, so finish the reviews first. If it runs out, what's done is kept, and the same command continues later.
+
+**For drafts, or when the limit runs out**, add `--voice edge` to `tiza voice` and `tiza render`. That voice has no key or known limit, but it sounds robotic. Each voice has its own timing, so use the same one for the whole video, and don't fix small timing problems until you have the final voice. Changing voice draws every scene again, so do one more picture review after it. Make the final video with the voice in the user's settings, unless they agree to the other one.
 
 Look at the times. More than about 8 seconds with no moment, outside a pause, usually means the viewer has nothing to look at. Add a moment. That doesn't use voice requests, as long as the paragraphs stay exactly as they are: splitting or joining them generates the voice again.
 
