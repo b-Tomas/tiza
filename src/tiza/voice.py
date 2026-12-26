@@ -1,14 +1,19 @@
 """Turn narration into audio. Any voice can be plugged in by adding a VoiceSource."""
 
+import base64
 import hashlib
 import json
+import re
 import subprocess
+import time
+import urllib.error
+import urllib.request
 import wave
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
-from tiza.project import UserError
+from tiza.project import UserError, load_env
 from tiza.script import Block, Scene
 from tiza.timing import RATE, Timeline, build_timeline, decode, locate
 
@@ -42,17 +47,86 @@ class Silent:
         return [i / 3 for i in range(count)]
 
 
+class Gemini:
+    """Google's Gemini text to speech. It doesn't give word times, so they get located."""
+
+    URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
+
+    def __init__(self, model: str, voice: str, key: str, url: str = URL):
+        self.model, self.voice, self.key, self.url = model, voice, key, url
+
+    def settings(self) -> dict:
+        return {"source": "gemini", "model": self.model, "voice": self.voice}
+
+    def synthesize(self, text: str, out_wav: Path) -> None:
+        reply = self._request(
+            {
+                "model": self.model,
+                "input": [{"type": "user_input", "content": [{"type": "text", "text": text}]}],
+                "response_format": {"type": "audio"},
+                "generation_config": {"speech_config": [{"voice": self.voice}]},
+            }
+        )
+        audio = [
+            item["data"]
+            for step in reply.get("steps", [])
+            if step.get("type") == "model_output"
+            for item in step.get("content", [])
+            if item.get("type") == "audio"
+        ]
+        if not audio:
+            raise UserError("Gemini's reply had no audio; run this again")
+        out_wav.write_bytes(base64.b64decode(audio[-1]))
+
+    def _request(self, body: dict) -> dict:
+        headers = {"x-goog-api-key": self.key, "Content-Type": "application/json"}
+        request = urllib.request.Request(self.url, json.dumps(body).encode(), headers)
+        failures = 0
+        while True:
+            try:
+                with urllib.request.urlopen(request, timeout=300) as reply:
+                    return json.load(reply)
+            except urllib.error.HTTPError as e:
+                message = e.read().decode(errors="replace").replace(self.key, "***")[:500]
+                if e.code == 429 and "per day" in message:
+                    raise UserError("today's Gemini voice limit is used up; run this again tomorrow") from None
+                wait = re.search(r"retry in ([\d.]+)\s*s", message)
+                if e.code == 429 and wait:
+                    time.sleep(float(wait[1]) + 1)
+                    continue
+                problem, temporary = f"Gemini answered {e.code}: {message}", e.code in (429, 500, 503)
+            except OSError as e:  # no network, or the connection dropped
+                problem, temporary = f"couldn't reach Gemini: {e}", True
+            if not temporary or failures == 3:
+                raise UserError(problem)
+            time.sleep(5 * 2**failures)
+            failures += 1
+
+
 def get_source(settings: dict) -> VoiceSource:
-    name = settings["voice"]["source"]
-    if name == "silent":
+    voice = settings["voice"]
+    if voice["source"] == "silent":
         return Silent()
-    raise UserError(f"tiza.toml: unknown voice source '{name}'; use silent")
+    if voice["source"] == "gemini":
+        key = load_env(settings["root"]).get("GEMINI_API_KEY")
+        if not key:
+            raise UserError("GEMINI_API_KEY is missing; add it to .env")
+        return Gemini(voice["model"], voice["voice"], key)
+    raise UserError(f"tiza.toml: unknown voice source '{voice['source']}'; use gemini or silent")
 
 
 def voice_video(folder: Path, scenes: list[Scene], source: VoiceSource) -> list[Timeline]:
     """Generate the voice that's missing, and place every moment in time."""
-    clips = [[voice_block(folder, b, source) for b in s.blocks] for s in scenes]
-    return [build_timeline(folder, s, c) for s, c in zip(scenes, clips)]
+    blocks = [b for s in scenes for b in s.blocks]
+    clips = []
+    for block in blocks:
+        try:
+            clips.append(voice_block(folder, block, source))
+        except UserError as e:
+            left = f"{len(blocks) - len(clips)} of {len(blocks)} blocks left; the finished ones are kept"
+            raise UserError(f"{e}\n{left}") from None
+    remaining = iter(clips)
+    return [build_timeline(folder, s, [next(remaining) for _ in s.blocks]) for s in scenes]
 
 
 def voice_block(folder: Path, block: Block, source: VoiceSource) -> Clip:
