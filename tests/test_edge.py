@@ -56,7 +56,7 @@ def test_service_that_fails_is_a_clear_error(service, tmp_path, error):
     service.error = error
     with pytest.raises(UserError, match="Microsoft"):
         Edge("x", "es").synthesize("Hola.", tmp_path / "a.wav")
-    assert service.waits == [1, 2, 4]
+    assert service.waits == [2, 5, 15]
 
 
 def test_a_cut_connection_is_tried_again_from_the_start(service, tmp_path):
@@ -65,7 +65,7 @@ def test_a_cut_connection_is_tried_again_from_the_start(service, tmp_path):
     service.cuts = 2
     assert Edge("x", "es").synthesize(text, tmp_path / "cut.wav") == whole
     assert (tmp_path / "cut.wav").read_bytes() == (tmp_path / "whole.wav").read_bytes()
-    assert service.waits == [1, 2] and len(service.asked) == 4
+    assert service.waits == [2, 5] and len(service.asked) == 4
 
 
 def test_a_voice_can_be_chosen_for_one_command():

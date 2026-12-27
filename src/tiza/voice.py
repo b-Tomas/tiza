@@ -63,7 +63,7 @@ class Edge:
         import aiohttp
         import edge_tts
 
-        for wait in (1, 2, 4, None):  # it often cuts the connection, and trying again works
+        for wait in (2, 5, 15, None):  # it often cuts the connection for a few seconds, and trying again works
             heard = []
             try:
                 with out_wav.open("wb") as f:  # it's MP3, which ffmpeg recognizes whatever the name
