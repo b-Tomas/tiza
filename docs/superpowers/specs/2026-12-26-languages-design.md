@@ -1,6 +1,6 @@
 # English, and a folder per language: design
 
-Date: 2026-12-26. Status: waiting for approval.
+Date: 2026-12-26. Status: approved on 2026-12-27.
 
 ## Why
 
@@ -177,5 +177,5 @@ recognition and the number words support its code.
 
 The `tiza` command on Tomás's computer uses the main folder's code, and the series is being
 made with it. The work happens in a separate copy, on the branch `languages`. It's merged
-when no video of the series is in progress. At that moment, `sc1/subtitular.py` and
-`sc1/GUIA.md` are updated for the new file names and paths.
+when no video of the series is in progress. At that moment, `sc1/subtitular.py` is updated
+for the new file names, and `sc1/escena.py` for asking for the voice of a language.
