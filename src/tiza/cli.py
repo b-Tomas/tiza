@@ -4,17 +4,16 @@ import argparse
 import sys
 from pathlib import Path
 
-from tiza.project import SKILL, UserError, config_dir, load_settings
+from tiza.project import SKILL, UserError, config_dir, languages, load_settings
 from tiza.script import parse_script
 from tiza.voice import get_source, voice_video
-
-WORDS_PER_MINUTE = 180  # measured on the Gemini voice
 
 
 def check(args: argparse.Namespace) -> None:
     scenes = parse_script(args.folder / "script.md")
     blocks = [b for s in scenes for b in s.blocks]
-    minutes = sum(len(b.words) for b in blocks) / WORDS_PER_MINUTE
+    speed = load_settings()[scenes[0].language]["words_per_minute"]
+    minutes = sum(len(b.words) for b in blocks) / speed
     print(f"script ok: {len(scenes)} scenes, {len(blocks)} voice requests, about {minutes:.1f} min")
 
 
@@ -42,7 +41,8 @@ def doctor(args: argparse.Namespace) -> int:
     for problem in problems:
         print(f"problem: {problem}")
     print(f"instructions: {SKILL / 'SKILL.md'}")
-    own = [name for name in ("tiza.toml", "spanish.md", "roles.md") if (config_dir() / name).exists()]
+    optional = ["tiza.toml", "roles.md", *(f"{code}.md" for code in languages())]
+    own = [name for name in optional if (config_dir() / name).exists()]
     print(f"your settings: {config_dir()} (has {', '.join(own) or 'no optional files'})")
     print("how to fix them: https://github.com/b-Tomas/tiza#requirements" if problems else "ready")
     return 1 if problems else 0

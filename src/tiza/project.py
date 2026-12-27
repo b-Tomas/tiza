@@ -5,6 +5,7 @@ import tomllib
 from pathlib import Path
 
 SKILL = Path(__file__).parent / "skill"  # what an agent reads to make a video
+LANGUAGES = SKILL / "languages"  # one folder per language, named with its code
 
 
 class UserError(Exception):
@@ -16,9 +17,16 @@ def config_dir() -> Path:
     return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "tiza"
 
 
+def languages() -> list[str]:
+    """The codes of the languages a video can be in."""
+    return sorted(p.name for p in LANGUAGES.iterdir() if p.is_dir())
+
+
 def load_settings() -> dict:
-    """defaults.toml, with what the user's own tiza.toml changes."""
+    """defaults.toml and each language's language.toml, with what the user's own tiza.toml changes."""
     settings = tomllib.loads((Path(__file__).parent / "defaults.toml").read_text())
+    for code in languages():
+        settings[code] = tomllib.loads((LANGUAGES / code / "language.toml").read_text())
     file = config_dir() / "tiza.toml"
     try:
         changes = tomllib.loads(file.read_text()) if file.exists() else {}

@@ -62,7 +62,7 @@ Write `outline.md`: the question the video answers, the ideas in order with why 
 Write `calculations.py` with every number and curve the video uses, and make it print them. Run it with `uv run --no-project --with numpy <folder>/calculations.py`. Nobody types a computed value by hand after this.
 
 ### 5. Script
-Give it to the [writer](roles/writer.md). In: `outline.md`, the notes, `conventions.md`, what `calculations.py` prints, [spanish.md](spanish.md), [banned-es.txt](banned-es.txt) and the user's own `spanish.md`. Out: `script.md`. Run `tiza check <folder>` and give the writer any problems until it passes.
+Give it to the [writer](roles/writer.md). In: `outline.md`, the notes, `conventions.md`, what `calculations.py` prints, [spanish.md](spanish.md), [banned.txt](languages/es/banned.txt) and the user's own `spanish.md`. Out: `script.md`. Run `tiza check <folder>` and give the writer any problems until it passes.
 
 ### 6. Review rounds
 Three reviewers in parallel: the [fact checker](roles/fact-checker.md), the [teacher](roles/teacher.md) and the [Spanish editor](roles/spanish-editor.md). In: what each role file lists. Out: `reviews/r<N>-<role>.md`.

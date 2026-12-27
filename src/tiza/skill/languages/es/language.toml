@@ -1,0 +1,3 @@
+gemini = "es-419-advisor-10"
+edge = "es-AR-TomasNeural"  # la otra argentina es es-AR-ElenaNeural
+words_per_minute = 180  # medido con la voz de Gemini

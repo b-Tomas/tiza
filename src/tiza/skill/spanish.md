@@ -21,7 +21,7 @@ El video lo mira una persona que quiere entender un tema. Tiene que sonar como u
 - Grupos de tres porque sí.
 - Preguntas puestas para generar efecto. Una pregunta va si después hay una pausa para pensarla.
 - "Imaginá que", "veamos", "sumerjámonos", "la magia de".
-- Las frases de `banned-es.txt`, que `tiza check` rechaza.
+- Las frases de `banned.txt`, que `tiza check` rechaza.
 
 Si una oración no suena a algo que diría un buen docente, se escribe de nuevo. No se emparcha.
 

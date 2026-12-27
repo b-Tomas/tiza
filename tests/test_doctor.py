@@ -27,9 +27,10 @@ def test_ready_machine_gets_the_path_of_the_instructions(ready, capsys):
 
 def test_only_the_optional_files_that_exist_are_named(ready, config, capsys):
     (config / "roles.md").write_text("x")
+    (config / "es.md").write_text("x")
     cli.main(["doctor"])
     line = next(x for x in capsys.readouterr().out.splitlines() if x.startswith("your settings: "))
-    assert str(config) in line and "roles.md" in line and "spanish.md" not in line and ".env" not in line
+    assert line == f"your settings: {config} (has roles.md, es.md)"
 
 
 def test_every_missing_thing_is_named_at_once(ready, config, monkeypatch, capsys):

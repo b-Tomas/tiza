@@ -1,0 +1,3 @@
+gemini = "en-us-tutor-1"
+edge = "en-US-AndrewNeural"
+words_per_minute = 180

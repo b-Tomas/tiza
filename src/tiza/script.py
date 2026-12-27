@@ -5,11 +5,15 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
-from tiza.project import SKILL, UserError
+from tiza import project
+from tiza.project import UserError
 
-SCENE = re.compile(r"# Escena (\d+) [—–-] (\S.*)")
+LANGUAGE = re.compile(r"Language: (\S+)")
+# The Spanish words are the ones used before scripts said their language.
+SCENE = re.compile(r"# (?:Scene|Escena) (\d+) [—–-] (\S.*)")
 MOMENT = re.compile(r"- «(.+?)» → `([\w-]+)`: \S")
-PAUSE = re.compile(r"- pausa (\d+(?:[.,]\d+)?) → `([\w-]+)`: \S")
+PAUSE = re.compile(r"- (?:pause|pausa) (\d+(?:[.,]\d+)?) → `([\w-]+)`: \S")
+SOURCES = re.compile(r"(?:Sources|Fuentes):\s*\S")
 FORBIDDEN = re.compile(r"[;—–]|(?<!\d):|:(?!\d)")
 
 
@@ -39,6 +43,7 @@ class Scene:
     name: str
     blocks: tuple[Block, ...]
     source_text: str
+    language: str  # the script's, the same in every scene
 
 
 def parse_script(path: Path) -> list[Scene]:
@@ -48,17 +53,18 @@ def parse_script(path: Path) -> list[Scene]:
     lines = path.read_text().splitlines()
     problems: list[str] = []
     starts = [i for i, line in enumerate(lines) if line.startswith("# ")]
-    for i, line in enumerate(lines[: starts[0] if starts else len(lines)], 1):
+    language, after = _language(lines, problems)
+    for i, line in enumerate(lines[after : starts[0] if starts else len(lines)], after + 1):
         if line.strip():
             problems.append(f"line {i}: text before the first scene")
             break
-    banned = _banned_phrases()
+    banned = _banned_phrases(language)
     scenes = [
-        _parse_scene(lines[a:b], a + 1, banned, problems)
+        _parse_scene(lines[a:b], a + 1, language, banned, problems)
         for a, b in zip(starts, [*starts[1:], len(lines)])
     ]
     if not scenes:
-        problems.append("line 1: no scenes; a scene starts with '# Escena 01 — Name'")
+        problems.append("line 1: no scenes; a scene starts with '# Scene 01 — Name'")
     numbers = [s.number for s in scenes]
     for start, number in zip(starts, numbers):
         if numbers.count(number) > 1:
@@ -68,10 +74,26 @@ def parse_script(path: Path) -> list[Scene]:
     return scenes
 
 
-def _parse_scene(lines: list[str], first: int, banned: list[str], problems: list[str]) -> Scene:
+def _language(lines: list[str], problems: list[str]) -> tuple[str, int]:
+    """The script's language, or "" if it doesn't say a valid one, and how many lines that took."""
+    first = next((i for i, line in enumerate(lines) if line.strip()), 0)
+    line = lines[first].strip() if lines else ""
+    if line.startswith("# Escena"):
+        return "es", first  # made before scripts said their language
+    if not (m := LANGUAGE.fullmatch(line)):
+        problems.append("line 1: the script starts with the video's language, like 'Language: en'")
+        return "", first
+    language, known = m[1].lower(), project.languages()
+    if language not in known:
+        problems.append(f"line {first + 1}: there's no language '{language}'; there are {', '.join(known)}")
+        language = ""
+    return language, first + 1
+
+
+def _parse_scene(lines: list[str], first: int, language: str, banned: list[str], problems: list[str]) -> Scene:
     header = SCENE.fullmatch(lines[0].strip())
     if not header:
-        problems.append(f"line {first}: expected '# Escena 01 — Name'")
+        problems.append(f"line {first}: expected '# Scene 01 — Name'")
     blocks: list[Block] = []
     paragraphs: list[str] = []
     moments: list[Moment] = []
@@ -94,8 +116,8 @@ def _parse_scene(lines: list[str], first: int, banned: list[str], problems: list
         if not line or line.startswith("<!--"):
             new_paragraph = True
         elif sources:
-            problems.append(f"line {n}: nothing goes after 'Fuentes:' in a scene, and here is: {line[:60]}")
-        elif line.startswith("Fuentes:") and line.removeprefix("Fuentes:").strip():
+            problems.append(f"line {n}: nothing goes after a scene's sources, and here is: {line[:60]}")
+        elif SOURCES.match(line):
             sources = True
         elif m := MOMENT.match(line):
             new_paragraph = True
@@ -121,7 +143,7 @@ def _parse_scene(lines: list[str], first: int, banned: list[str], problems: list
         elif line.startswith(("- ", "#")):
             problems.append(f"line {n}: not a moment or a pause: {line}")
         else:
-            _check_language(line, n, banned, problems)
+            _check_wording(line, n, banned, problems)
             if new_paragraph or not paragraphs:
                 paragraph_start = len(" ".join(paragraphs).split())
                 paragraphs.append(line)
@@ -133,9 +155,9 @@ def _parse_scene(lines: list[str], first: int, banned: list[str], problems: list
     if not blocks:
         problems.append(f"line {first}: the scene has no narration")
     if not sources:
-        problems.append(f"line {first}: the scene has no 'Fuentes:' line")
+        problems.append(f"line {first}: the scene has no 'Sources:' line")
     number, name = (header[1].zfill(2), header[2]) if header else ("", "")
-    return Scene(number, name, tuple(blocks), "\n".join(lines).strip())
+    return Scene(number, name, tuple(blocks), "\n".join(lines).strip(), language)
 
 
 def _find(phrase: str, words: list[str], start: int) -> int | None:
@@ -151,7 +173,7 @@ def _bare(word: str) -> str:
     return "".join(c for c in word.casefold() if c.isalnum())
 
 
-def _check_language(line: str, n: int, banned: list[str], problems: list[str]) -> None:
+def _check_wording(line: str, n: int, banned: list[str], problems: list[str]) -> None:
     if m := FORBIDDEN.search(line):
         problems.append(f"line {n}: '{m[0]}' in narration: …{line[max(0, m.start() - 25) : m.end()]}")
     plain = _plain(line)
@@ -160,11 +182,13 @@ def _check_language(line: str, n: int, banned: list[str], problems: list[str]) -
             problems.append(f"line {n}: banned phrase «{phrase}»")
 
 
-def _banned_phrases() -> list[str]:
-    return [x.strip() for x in (SKILL / "banned-es.txt").read_text().splitlines() if x.strip()]
+def _banned_phrases(language: str) -> list[str]:
+    if not language:
+        return []
+    return [x.strip() for x in (project.LANGUAGES / language / "banned.txt").read_text().splitlines() if x.strip()]
 
 
 def _plain(text: str) -> str:
-    """Lowercase, without accents."""
-    split = unicodedata.normalize("NFD", text.casefold())
+    """Lowercase, with no accents and straight apostrophes."""
+    split = unicodedata.normalize("NFD", text.casefold().replace("’", "'"))
     return "".join(c for c in split if not unicodedata.combining(c))
