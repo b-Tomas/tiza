@@ -1,3 +1,5 @@
+Language: es
+
 # Escena 01 — Adónde va el calor
 Un calefactor entrega siempre el mismo calor por segundo. Al principio la temperatura sube rápido, pero después cada vez más despacio hasta casi detenerse.
 - «mismo calor por segundo» → `calefactor`: dibujo de la habitación con el calefactor fijo en 1200 W y el exterior rotulado 10 °C (constante)
