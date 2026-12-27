@@ -81,7 +81,8 @@ def test_a_new_language_is_only_a_folder(tmp_path, config, monkeypatch, capsys):
     script = tmp_path / "script.md"
     script.write_text(FRENCH)
     assert cli.main(["check", str(tmp_path)]) == 0
-    assert "about 1.0 min" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "in fr" in out and "about 1.0 min" in out
     assert get_source(load_settings(), "fr", "edge").settings()["voice"] == "fr-FR-HenriNeural"
     cli.main(["doctor"])
     assert "fr.md" in capsys.readouterr().out

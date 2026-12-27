@@ -74,7 +74,7 @@ def test_missing_language_is_reported_with_the_other_problems(tmp_path, line):
     path.write_text(ENGLISH.replace("Language: en", line).replace("«heat»", "«cold»"))
     with pytest.raises(UserError) as e:
         parse_script(path)
-    assert "line 1" in str(e.value) and "'Language: en'" in str(e.value) and "«cold»" in str(e.value)
+    assert "line 1" in str(e.value) and "'Language: en'" in str(e.value) and "en, es" in str(e.value) and "«cold»" in str(e.value)
 
 
 def test_unknown_language_names_the_ones_there_are(english):
@@ -87,6 +87,12 @@ def test_each_language_has_its_own_banned_phrases(english, text):
     with pytest.raises(UserError, match="let's dive in"):
         english("More heat", f"{text} More heat")
     assert english("More heat", "En resumen, more heat")
+
+
+@pytest.mark.parametrize("text", ["It delves into this.", "Diving into this.", "It is important to note this.", "It is worth noting this."])
+def test_banned_english_phrases_cover_their_other_forms(english, text):
+    with pytest.raises(UserError, match="banned|avoid|phrase"):
+        english("More heat", f"{text} More heat")
 
 
 def test_repeated_phrase_uses_first_after_previous_moment(parse):

@@ -59,6 +59,19 @@ def test_service_that_fails_is_a_clear_error(service, tmp_path, error):
     assert service.waits == [2, 5, 15]
 
 
+def test_a_voice_that_does_not_exist_is_named(service, tmp_path, capsys):
+    # The service answers a well-formed name it doesn't know by closing the connection.
+    service.error = edge_tts.exceptions.NoAudioReceived("no audio")
+    with pytest.raises(UserError, match="en-GB-OlivierNeural.*--list-voices"):
+        Edge("en-GB-OlivierNeural", "en").synthesize("Hello.", tmp_path / "a.wav")
+    assert [line.split()[-2] for line in capsys.readouterr().out.splitlines()] == ["2", "5", "15"]
+
+
+def test_a_malformed_voice_is_named(tmp_path):
+    with pytest.raises(UserError, match="Oliver.*--list-voices"):
+        Edge("Oliver", "en").synthesize("Hello.", tmp_path / "a.wav")
+
+
 def test_a_cut_connection_is_tried_again_from_the_start(service, tmp_path):
     text = "Son 30 grados y después baja."
     whole = Edge("x", "es").synthesize(text, tmp_path / "whole.wav")

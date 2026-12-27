@@ -1,7 +1,7 @@
 # To change something, put only that in ~/.config/tiza/tiza.toml, under the same section name.
 # Each language's voices are in skill/languages/<code>/language.toml. To change one, use the code as the section:
 #   [en]
-#   edge = "en-GB-OliverNeural"
+#   edge = "en-GB-OliverNeural"  # 'uvx edge-tts --list-voices' lists them
 [voice]
 source = "gemini"  # or "edge", or "silent"
 model = "gemini-3.8-flash-lite-tts"

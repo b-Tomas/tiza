@@ -12,9 +12,10 @@ from tiza.voice import get_source, voice_video
 def check(args: argparse.Namespace) -> None:
     scenes = parse_script(args.folder / "script.md")
     blocks = [b for s in scenes for b in s.blocks]
-    speed = load_settings()[scenes[0].language]["words_per_minute"]
+    language = scenes[0].language
+    speed = load_settings()[language]["words_per_minute"]
     minutes = sum(len(b.words) for b in blocks) / speed
-    print(f"script ok: {len(scenes)} scenes, {len(blocks)} voice requests, about {minutes:.1f} min")
+    print(f"script ok, in {language}: {len(scenes)} scenes, {len(blocks)} voice requests, about {minutes:.1f} min")
 
 
 def voice(args: argparse.Namespace) -> None:

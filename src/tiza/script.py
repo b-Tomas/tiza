@@ -80,10 +80,11 @@ def _language(lines: list[str], problems: list[str]) -> tuple[str, int]:
     line = lines[first].strip() if lines else ""
     if line.startswith("# Escena"):
         return "es", first  # made before scripts said their language
+    known = project.languages()
     if not (m := LANGUAGE.fullmatch(line)):
-        problems.append("line 1: the script starts with the video's language, like 'Language: en'")
+        problems.append(f"line 1: the script starts with the video's language, like 'Language: en'; there are {', '.join(known)}")
         return "", first
-    language, known = m[1].lower(), project.languages()
+    language = m[1].lower()
     if language not in known:
         problems.append(f"line {first + 1}: there's no language '{language}'; there are {', '.join(known)}")
         language = ""

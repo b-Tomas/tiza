@@ -63,11 +63,16 @@ class Edge:
         import aiohttp
         import edge_tts
 
+        check = "To see the voices there are, run 'uvx edge-tts --list-voices'"
         for wait in (2, 5, 15, None):  # it often cuts the connection for a few seconds, and trying again works
             heard = []
             try:
+                speech = edge_tts.Communicate(text, self.voice, boundary="WordBoundary")
+            except ValueError:
+                raise UserError(f"'{self.voice}' isn't the name of a Microsoft voice. {check}") from None
+            try:
                 with out_wav.open("wb") as f:  # it's MP3, which ffmpeg recognizes whatever the name
-                    for chunk in edge_tts.Communicate(text, self.voice, boundary="WordBoundary").stream_sync():
+                    for chunk in speech.stream_sync():
                         if chunk["type"] == "audio":
                             f.write(chunk["data"])
                         else:
@@ -75,7 +80,11 @@ class Edge:
                 return match_words(text.split(), heard, self.language)
             except (edge_tts.exceptions.EdgeTTSException, aiohttp.ClientError, OSError) as e:
                 if wait is None:
-                    raise UserError(f"Microsoft's voice service failed: {e!r}. It's unofficial, so it can stop working") from None
+                    raise UserError(
+                        f"Microsoft's voice service failed with the voice '{self.voice}': {e!r}. {check}. "
+                        "If yours is there, the service may have stopped working, because it's unofficial"
+                    ) from None
+                print(f"Microsoft's voice service failed; trying again in {wait} s", flush=True)
                 time.sleep(wait)
 
 
