@@ -149,9 +149,9 @@ The rule against colons, semicolons and dashes in narration applies to every lan
   English, such as "let's dive in", "delve into" and "it's important to note".
 - The guide needs examples someone approved. They come from the demo's narration, once
   Tomás has read it.
-- For the Gemini voice, Tomás listens to three American ones reading the same paragraph:
-  `algieba`, `en-us-tutor-1` and `en-us-sola`. That takes 3 of the day's 10 requests, so
-  it waits for a day when the control systems series doesn't need them.
+- The Gemini voice is the same as in Spanish, `es-419-advisor-10`, as Tomás asked. Google
+  lists it as an Argentine Spanish speaker, so it may have an accent in English. If the demo
+  sounds wrong with it, `algieba` is the closest American one: also male, low and calm.
 
 ## The English demo
 
