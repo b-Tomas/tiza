@@ -1,6 +1,6 @@
 ---
 name: make-video
-description: Make a narrated, animated explainer video in Spanish from a topic and course material. Use when the user asks for a video about something, or for changes to one already made.
+description: Make a narrated, animated explainer video from a topic and course material. Use when the user asks for a video about something, or for changes to one already made.
 ---
 
 # Make a video
@@ -12,7 +12,13 @@ The viewer is one person who wants to understand a subject. The video must be co
 This folder comes with Tiza. Read it, but don't change it. The user's own files are in the settings folder. `tiza doctor` says which of these exist:
 
 - `roles.md`: commands that run some roles on another model. Check now that those commands exist.
-- `spanish.md`: the user's corrections to the Spanish. They win over [spanish.md](spanish.md).
+- `<code>.md`, such as `en.md` or `es.md`: the user's corrections to how the narration sounds in that language. They win over everything else that says how to write it.
+
+## The video's language
+
+The video is in the language the user writes in, unless they ask for another. Each language has a folder in [languages](languages), named with its code. It has a `guide.md` with how the narration sounds and how things are written on screen, a `banned.txt`, and a `language.toml` with its voices. If there's no folder for the user's language, tell them which ones there are and let them choose.
+
+[narration.md](narration.md) and the role files are the same for every language.
 
 ## How to work
 
@@ -39,33 +45,33 @@ Work in the folder that has the user's material, such as slides and books. Every
         voice/  build/  output/       made by the commands
 ```
 
-Name `<topic>` in lowercase, with no spaces or accents. Write the request and the outline in the language the user writes in, and the notes and conventions in the language of the material. If `tiza/` already exists, read what's there first and reuse the notes and conventions.
+Name `<topic>` in lowercase, with no spaces or accents. Write the request and the outline in the language the user writes in, and the notes and conventions in the language of the material. If the video is in another language, `conventions.md` also gives each term in the video's language. If `tiza/` already exists, read what's there first and reuse the notes and conventions.
 
 ## Steps
 
 ### 1. Request
-You need the topic, the material, what the user already knows, and where they're stuck. If the last two are missing, ask once and wait for the answer. If they'd rather not say, assume something reasonable. If they don't write in Spanish, tell them now that the video will be in Spanish. Then write it all in `request.md`, with the length if they asked for one, and what you assumed.
+You need the topic, the material, what the user already knows, and where they're stuck. If the last two are missing, ask once and wait for the answer. If they'd rather not say, assume something reasonable. Then write it all in `request.md`, with the video's language, the length if they asked for one, and what you assumed.
 
 ### 2. Research
 Split the material and give each part to a [researcher](roles/researcher.md). In: the part, `request.md`. Out: `notes/<source>.md`. Skip parts that already have notes covering the topic. Write or update `conventions.md` from what they report.
 
 ### 3. Outline
-Write `outline.md`: the question the video answers, the ideas in order with why each follows from the one before, the example used throughout, what it assumes, what it leaves out, and how long the video should be.
+Write `outline.md`: the question the video answers, the ideas in order with why each follows from the one before, the example used throughout, what it assumes, what it leaves out, the video's language, and how long it should be.
 
 - Use the length the user asked for. Otherwise, aim for 10 minutes or less. If it needs more, propose splitting it into several videos, all in this one outline.
 - The material leads. If something comes from outside it, say so in the outline.
 - Have the [teacher](roles/teacher.md) review the outline. In: `request.md`, `outline.md`. Out: `<video>/reviews/outline-teacher.md`. Fix what it finds. If anything was serious, have a fresh teacher review it once more.
 
-**Then show the user a short version of the outline, with what it leaves out, what comes from outside the material, and where the file is. Stop there. Go on only after they approve it.** If it changes later, show it again. With several videos, make one, and wait for the go-ahead before the next.
+**Then show the user a short version of the outline, with the video's language, what it leaves out, what comes from outside the material, and where the file is. Stop there. Go on only after they approve it.** If it changes later, show it again. With several videos, make one, and wait for the go-ahead before the next.
 
 ### 4. Calculations
 Write `calculations.py` with every number and curve the video uses, and make it print them. Run it with `uv run --no-project --with numpy <folder>/calculations.py`. Nobody types a computed value by hand after this.
 
 ### 5. Script
-Give it to the [writer](roles/writer.md). In: `outline.md`, the notes, `conventions.md`, what `calculations.py` prints, [spanish.md](spanish.md), [banned.txt](languages/es/banned.txt) and the user's own `spanish.md`. Out: `script.md`. Run `tiza check <folder>` and give the writer any problems until it passes.
+Give it to the [writer](roles/writer.md). In: `outline.md`, the notes, `conventions.md`, what `calculations.py` prints, `narration.md`, the files in `languages/<code>/` and the user's own `<code>.md`. Out: `script.md`. Run `tiza check <folder>` and give the writer any problems until it passes.
 
 ### 6. Review rounds
-Three reviewers in parallel: the [fact checker](roles/fact-checker.md), the [teacher](roles/teacher.md) and the [Spanish editor](roles/spanish-editor.md). In: what each role file lists. Out: `reviews/r<N>-<role>.md`.
+Three reviewers in parallel: the [fact checker](roles/fact-checker.md), the [teacher](roles/teacher.md) and the [language editor](roles/language-editor.md). In: what each role file lists. Out: `reviews/r<N>-<role>.md`.
 
 - Give the writer all the findings together. It fixes the script and answers each one. What follows `=== ANSWERS ===` in its reply goes in `reviews/r<N>-answers.md`, not in `script.md`. Nobody else edits the narration.
 - If the writer rejects a serious finding, check it yourself against the material and decide.
@@ -84,14 +90,14 @@ Look at the times. More than about 8 seconds with no moment, outside a pause, us
 Check the end too. A scene stops 0.6 seconds after its last word, so a moment on the last words is barely seen. Tie it to earlier words, or end the scene with a pause, which uses no voice request there. The last scene always ends with one.
 
 ### 8. Scenes
-One [animator](roles/animator.md) per scene. In: `script.md`, the scene's moment times, `calculations.py`, `conventions.md`, `drawings.py` and the scenes already made. Out: `scenes/s<NN>_<name>.py`.
+One [animator](roles/animator.md) per scene. In: `script.md`, the scene's moment times, `calculations.py`, `conventions.md`, the language's `guide.md`, `drawings.py` and the scenes already made. Out: `scenes/s<NN>_<name>.py`.
 
 Do the first scene alone. Its animator also writes `drawings.py`, with what other scenes will use again, so the same thing always looks the same. Then do the rest in parallel.
 
 Then run `tiza render <folder>`. Fix every problem it reports. Only scenes that changed are drawn again.
 
 ### 9. Picture review
-Give the draft's images to the [picture reviewer](roles/picture-reviewer.md). In: every image in `build/frames/`, `script.md`, `conventions.md`, `calculations.py`. Out: `reviews/picture-<N>.md`. Give each scene's findings to its animator, render again, and repeat until nothing serious is left.
+Give the draft's images to the [picture reviewer](roles/picture-reviewer.md). In: every image in `build/frames/`, `script.md`, `conventions.md`, `calculations.py`, the language's `guide.md`. Out: `reviews/picture-<N>.md`. Give each scene's findings to its animator, render again, and repeat until nothing serious is left.
 
 ### 10. Final
 Run `tiza render <folder> --final`. Tell the user where the video is, and list:
@@ -109,5 +115,5 @@ Teach the correct version and don't mention the difference in the video. List it
 ## When the user comments on a video
 - Turn "I got lost at 4:10" into a scene with the durations in `build/s<NN>.json`.
 - Change only that part, review it and its links to what's around it, and render again.
-- If they correct a sentence, add it to the user's own `spanish.md`, in the settings folder, with the before, the after and why.
+- If they correct a sentence, add it to the user's own `<code>.md`, in the settings folder, with the before, the after and why.
 - If the change affects the plan, show the new outline first.

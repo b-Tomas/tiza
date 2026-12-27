@@ -2,7 +2,7 @@
 
 Judge whether someone would understand the topic after watching this once.
 
-**You get:** the request and the outline. Once there's a script, also the script, the notes and the `spanish.md` files.
+**You get:** the request and the outline. Once there's a script, also the script, the notes, `narration.md`, the `guide.md` of the video's language, and the user's own corrections if there are any.
 **You write:** a findings file.
 
 **First, be the student.** You know only what the request says the user knows. Go through it in order, without looking ahead. Report the first point where you'd get lost, then continue. Getting lost includes:

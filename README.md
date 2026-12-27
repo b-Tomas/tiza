@@ -23,7 +23,7 @@ The agent has to be able to run commands and look at images. It works best if it
 
 1. **Research.** Agents take notes from your material, with the page each fact came from.
 2. **Outline.** You approve it, or ask for changes.
-3. **Script.** One agent writes it. Others check the facts, whether a student would follow it, and whether the Spanish sounds natural, for up to three rounds.
+3. **Script.** One agent writes it. Others check the facts, whether a student would follow it, and whether it sounds natural, for up to three rounds.
 4. **Voice.** Google's Gemini reads it aloud, and Tiza finds when each word is said. For drafts there's also Microsoft Edge's voice, which sounds more robotic but needs no key.
 5. **Animation.** Each drawing is tied to words in the script, so it appears when they're said. It's all drawn with [Manim](https://www.manim.community).
 6. **Picture review.** Another agent looks at images of every moment and sends back what's wrong.
@@ -100,7 +100,7 @@ These files go in `~/.config/tiza/` and apply to all your videos. They're all op
 | File | What it's for |
 |---|---|
 | `tiza.toml` | Change a [setting](src/tiza/defaults.toml), such as the voice or the video encoder |
-| `spanish.md` | Your corrections to how the narration sounds. The agent adds them when you correct a sentence |
+| `en.md`, `es.md` | Your corrections to how the narration sounds in that language. The agent adds them when you correct a sentence |
 | `roles.md` | Commands that run a role, such as the writer, on another model |
 
 ## License
