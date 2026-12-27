@@ -1,6 +1,7 @@
 # English, and a folder per language: design
 
-Date: 2026-12-26. Status: approved on 2026-12-27.
+Date: 2026-12-26. Status: approved on 2026-12-27, with the instructions shared
+between languages.
 
 ## Why
 
@@ -44,31 +45,36 @@ The bigger the difference with the outside, the more heat is lost.
 Sources: handout p.1; calculated
 ```
 
-- The format's own words can be in English or Spanish: `Scene` or `Escena`, `pause` or
-  `pausa`, `Sources` or `Fuentes`. Other languages use the English ones.
+- The format's own words are `Scene`, `pause` and `Sources` in every language. `Escena`,
+  `pausa` and `Fuentes` keep working, because the videos made before this use them.
 - A script without the line is an error, except when it starts with `# Escena`. Those are
   the videos made before this, and they're in Spanish.
 
 ## The language folder
 
 ```
-src/tiza/skill/languages/
-  es/
-    guide.md        how narration should sound, with approved and rejected examples
-    writer.md       the writer's instructions
-    editor.md       the language editor's instructions
-    banned.txt      phrases that `tiza check` rejects
-    language.toml   the voices, and how many words a minute they say
-  en/
-    ...
+src/tiza/skill/
+  narration.md        rules for any narration, such as one idea per sentence
+  roles/              all seven roles, in English
+  languages/
+    es/
+      guide.md        how it should sound in this language, with approved and rejected
+                      examples, and how numbers and names go on screen
+      banned.txt      phrases that `tiza check` rejects
+      language.toml   the voices, and how many words a minute they say
+    en/
+      ...
 ```
 
 The folder's name is the language's code, which the speech recognition and the number
-words also use. Everything in the folder is written in that language.
+words also use. Everything in the folder is written in that language, and says only what's
+specific to it.
 
-The Spanish files are the ones that exist now, moved here. Two things change: `guide.md`
-gains a short "On screen" section, with things like the decimal comma, and the writer's
-example gets the `Language:` line. The other five roles stay in English and are shared.
+The writer's and the editor's instructions are now shared, in English. About two thirds of
+the Spanish ones, and of the Spanish guide, wasn't about Spanish: the script's format, how
+long a scene is, how to explain an idea, how to answer a reviewer. The writer is told to
+write directly in the video's language, and never to draft in English and translate. Each
+guide lists what sounds translated in that language.
 
 ```toml
 # languages/en/language.toml
@@ -126,13 +132,15 @@ The rule against colons, semicolons and dashes in narration applies to every lan
 
 **Where the writer's and editor's instructions go**
 
-- **In each language's folder, in that language (chosen).** It keeps the decision already
-  made for Spanish: nothing is drafted in English and translated. The Spanish instructions
-  stay as they are, so the quality doesn't change. The cost is that a change to the script
-  format has to be made once per language. A test checks that every writer's example is a
-  valid script.
-- *One set in English, with only the guide in each language.* Less to translate, but it
-  could make the Spanish worse, and finding out would take new scripts and comparisons.
+- **Shared, in English, with a guide in each language (chosen).** A change to the script's
+  format is made once, and someone who adds a language writes only about how it sounds. The
+  risk is that the Spanish gets worse, so it's checked: the writer does the demo's script
+  with the old instructions and with the new ones, and a Spanish editor reviews both without
+  knowing which is which. If the new one is worse, Tomás decides with both in front of him.
+- *A full set in each language's folder.* It was the first idea, because the Spanish
+  instructions were written in Spanish on purpose. But it repeats most of the text in every
+  language, and with those instructions the editor still found 85 serious problems in three
+  videos.
 
 ## The English guide and voice
 
@@ -160,8 +168,7 @@ expensive part: in the Spanish demo, one animator and two picture reviewers used
 
 `AGENTS.md` explains it in one paragraph: copy the `en` folder, write everything in the new
 language, choose voices, and make one short video with it. Tests check that every folder
-has all its files, that its writer's example is a valid script, and that the speech
-recognition and the number words support its code.
+has its three files, and that the speech recognition and the number words support its code.
 
 ## Ready when
 

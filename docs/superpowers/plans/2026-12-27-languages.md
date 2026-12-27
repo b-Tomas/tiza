@@ -4,7 +4,7 @@
 
 **Goal:** Tiza makes videos in English as well as Spanish, and a new language is one new folder.
 
-**Architecture:** The script's first line says its language. `parse_script` puts it on every `Scene`, and the voice, the word timing and the banned phrases follow from it. Everything written in a language lives in `src/tiza/skill/languages/<code>/`.
+**Architecture:** The script's first line says its language. `parse_script` puts it on every `Scene`, and the voice, the word timing and the banned phrases follow from it. The instructions are shared, in English, and only what is specific to a language lives in `src/tiza/skill/languages/<code>/`.
 
 **Tech Stack:** Python 3.12, uv, edge-tts 7.4.2, faster-whisper 1.2.1, num2words 0.5.14, pytest. No new dependencies.
 
@@ -15,8 +15,7 @@
 - Work only in this worktree, on the branch `languages`. The main folder's `src/` is in use by the series.
 - Don't change `scene.py` or `draw.py`: their contents are part of every clip's cache key, so every scene would be drawn again.
 - `Block.text`, `Scene.source_text` and the voices' `settings()` stay exactly the same for Spanish videos.
-- Spanish instructions move with `git mv` and keep their wording, except for the edits listed here.
-- Code, comments and output in English. Each language folder is written in its own language.
+- Code, comments, output and shared instructions in English. Each language folder is written in its own language, and says only what is specific to it.
 - Skill files name no model or harness.
 - Gemini requests: only the 3 samples in Task 5 and the 2 scenes in Task 6, each after Tomás says yes.
 - Before each commit, every test passes, including the slow ones. Run the test files in parallel.
@@ -82,7 +81,7 @@ def test_doctor_names_each_languages_corrections(ready, config):   # with es.md 
 - [ ] **Step 2: Run them and see them fail**, with `uv run pytest -q tests/test_script.py tests/test_doctor.py`. Expected: the new tests fail because of the missing language, not because of a mistake in the test.
 - [ ] **Step 3: Implement.**
   - The language line is the first one that isn't blank, matches `Language: (\S+)`, and is lowercased.
-  - Both sets of format words are accepted in every script. Messages name both, as in "the scene has no 'Sources:' (or 'Fuentes:') line".
+  - Both sets of format words are accepted in every script. Messages name the English ones.
   - `_plain` in `script.py` turns `’` into `'`.
   - `doctor` lists `tiza.toml`, `roles.md` and `<code>.md` for each language.
   - `cli.WORDS_PER_MINUTE` goes away.
@@ -143,31 +142,32 @@ In `test_render.py`, the names become `calor-01-draft-silent.mp4`, `-draft` and 
 - [ ] **Step 4: Run every test**, slow ones included. Expected: all pass, and the two Spanish listening tests keep their limits.
 - [ ] **Step 5: Commit** `feat: voice and word times in the script's language`.
 
-### Task 3: The language folders and the shared instructions
+### Task 3: Shared instructions and the language folders
 
-**Files:** Move `skill/spanish.md`, `skill/roles/writer.md` and `skill/roles/spanish-editor.md` to `languages/es/{guide,writer,editor}.md`. Create `languages/en/{guide,writer,editor}.md`. Modify `skill/SKILL.md`, `skill/roles/{teacher,animator,picture-reviewer}.md`, `AGENTS.md`, `README.md` (links only), `tests/test_skill.py`.
+**Files:** Create `skill/narration.md`, `languages/en/guide.md`. Move `skill/spanish.md` to `languages/es/guide.md` and `skill/roles/spanish-editor.md` to `skill/roles/language-editor.md`. Modify `skill/SKILL.md`, `skill/roles/{writer,language-editor,teacher,animator,picture-reviewer}.md`, `AGENTS.md`, `README.md` (links only), `tests/test_skill.py`.
 
 **Interfaces:** Consumes `project.LANGUAGES`, `languages()`, `parse_script`.
 
 - [ ] **Step 1: Write the failing tests**
-  - For each language: its five files exist. `language.toml` has exactly the three keys. Its code is in `num2words.CONVERTER_CLASSES` and `faster_whisper.tokenizer._LANGUAGE_CODES`. The writer's example parses, with `language` equal to the folder's name. The editor's findings format is the other reviewers' (`## 1. serious`, `Problem:`, `Answer:`).
-  - `test_a_new_language_is_only_a_folder`: copies the folders to a temporary place, adds `fr/` with its own voices, speed and banned phrase, and replaces `project.LANGUAGES`. A French script then passes `tiza check`, its banned phrase is an error, `get_source(load_settings(), "fr", "edge")` uses its voice, and `doctor` would list `fr.md`.
-  - `ROLES` loses `writer` and `spanish-editor`.
+  - For each language: its three files exist and nothing else does. `language.toml` has exactly the three keys. Its code is in `num2words.CONVERTER_CLASSES` and `faster_whisper.tokenizer._LANGUAGE_CODES`.
+  - The example in the shared `writer.md` is a valid script.
+  - `test_a_new_language_is_only_a_folder`: copies the folders to a temporary place, adds `fr/` with its own voices, speed and banned phrase, and replaces `project.LANGUAGES`. A French script then passes `tiza check`, its banned phrase is an error, `get_source(load_settings(), "fr", "edge")` uses its voice, and `doctor` lists `fr.md`.
+  - `ROLES` has `language-editor` instead of `spanish-editor`. Every role is still shared.
 - [ ] **Step 2: Run them and see them fail**, with `uv run pytest -q tests/test_skill.py`.
-- [ ] **Step 3: Move the Spanish files** and make only these edits:
-  - `guide.md` names `banned.txt`, and gains "En pantalla": decimal comma, labels in lowercase, and function names as the course writes them.
-  - `writer.md`'s example starts with `Language: es`, and the format list says what that line is.
-  - `editor.md` names `guide.md`, and the user's own `es.md`.
-- [ ] **Step 4: Write the English files.** Same sections and ideas as the Spanish ones, written in English from the start.
-  - `guide.md` also says: contractions, American spelling, "we" by default and "you" rarely, numbers in words. "On screen": decimal point, labels in lowercase. Its examples stay out until Tomás approves the demo's narration.
-  - `writer.md` uses the design's example. `editor.md` looks for what sounds written by an AI.
-- [ ] **Step 5: Change the shared files.**
-  - `SKILL.md`: the video is in the user's language unless they ask for another. If there's no folder for it, say which ones exist and let them choose. The outline says the language. If the material is in another language, `conventions.md` gives each term in the video's language. Steps 5 and 6 use `languages/<code>/`. The editor's findings go in `reviews/r<N>-editor.md`. Corrections go in the user's `<code>.md`. The animators and the picture reviewer also get the language's `guide.md`.
-  - `animator.md`: its example uses the names from the English writer's example, and text on screen follows "On screen".
-  - `picture-reviewer.md`: text on screen is in the video's language and follows "On screen".
+- [ ] **Step 3: Write the shared files, in English.**
+  - `narration.md`: the rules of `spanish.md` that hold for any language.
+  - `writer.md`: the current one's content, and the `Language:` line. Write directly in the video's language, never draft in English and translate.
+  - `language-editor.md`: the current one's content. Report what sounds translated, or written by an AI.
+- [ ] **Step 4: Write each guide, in its language, with only what's specific to it.**
+  - Spanish: who it should sound like, connectors, common verbs, "vos", phrases to avoid, what sounds translated from English, the approved and rejected examples unchanged, and what goes on screen (decimal comma, labels in lowercase, function names as the course writes them).
+  - English: the same sections. Contractions, American spelling, "we" by default and "you" rarely, and a decimal point on screen. Its examples wait until Tomás approves the demo's narration.
+- [ ] **Step 5: Change the other shared files.**
+  - `SKILL.md`: the video is in the user's language unless they ask for another. If there's no folder for it, say which ones exist and let them choose. The outline says the language. If the material is in another language, `conventions.md` gives each term in the video's language. The writer, the language editor and the teacher get `narration.md`, the language's `guide.md` and the user's own `<code>.md`. The animators and the picture reviewer get `guide.md`.
+  - `animator.md` and `picture-reviewer.md`: text on screen is in the video's language and follows the guide.
   - `AGENTS.md`: the paragraph on adding a language.
-- [ ] **Step 6: Run every test.** Expected: all pass, and `grep -rn "spanish\|banned-es" src tests README.md AGENTS.md` finds nothing that names an old file.
-- [ ] **Step 7: Commit** `feat: a folder per language, with English`.
+- [ ] **Step 6: Compare the two sets of instructions.** The writer does the script of `examples/calefaccion` from its outline twice with the old instructions (from `c4ff837`) and twice with the new ones. A fresh Spanish editor reviews the four with neutral names. If the new ones are worse, show Tomás both and stop this task there.
+- [ ] **Step 7: Run every test.** Expected: all pass, and `grep -rn "spanish\|banned-es" src tests README.md AGENTS.md` finds nothing that names an old file.
+- [ ] **Step 8: Commit** `feat: a folder per language, with English`.
 
 ### Task 4: The series' videos don't change
 
@@ -205,4 +205,4 @@ In `test_render.py`, the names become `calor-01-draft-silent.mp4`, `-draft` and 
 - [ ] **Step 2:** `README.md`: videos can be in English or Spanish. The English demo is the main one, with its own `docs/demo.png`, and the Spanish one is linked. The preferences table has `en.md` and `es.md`. The longest videos are now about nine minutes, not 74 seconds.
 - [ ] **Step 3:** Run every test. Then a fresh reviewer reads the whole branch against the design, with this plan's Review Focus. Fix what's serious, each with a test that failed first. Commit and push.
 - [ ] **Step 4: Stop.** Ask Tomás to confirm that no video of the series is in progress and that the branch can be merged.
-- [ ] **Step 5:** Merge into `main` and push. In the main folder, in the same sitting, change `sc1/subtitular.py` (`-silent` and `-draft`, lines 63 and 87) and `sc1/escena.py` (`get_source` now takes the language). `GUIA.md` names none of the files that moved. Run `sc1/escena.py` on a finished scene to see that it draws nothing new.
+- [ ] **Step 5:** Merge into `main` and push. In the main folder, in the same sitting, change `sc1/subtitular.py` (`-silent` and `-draft`, lines 63 and 87) and `sc1/escena.py` (`get_source` now takes the language). `GUIA.md` names none of the files that change. Run `sc1/escena.py` on a finished scene to see that it draws nothing new.
