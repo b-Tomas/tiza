@@ -2,12 +2,12 @@
 
 Tiza turns your course material into a short narrated, animated video that explains one topic. You point an AI agent at a folder with your slides or book chapters. It reads them, writes a script, has it reviewed, and draws the animations in sync with the voice.
 
-**The videos are in Spanish** for now, with an Argentine voice.
+**The videos can be in English or Spanish.** Your material can be in another language. Adding a language takes [a folder with three files](AGENTS.md#working-on-the-code), mostly about how a good explanation sounds in it.
 
-<!-- demo video: drag calefaccion-01.mp4 here in GitHub's web editor, and delete the image below -->
+<!-- demo video: drag heating-01.mp4 here in GitHub's web editor, and delete the image below -->
 ![The end of the demo video: a heated room, its temperature curve, and the equation that explains why it stops warming](docs/demo.png)
 
-The [demo](examples/calefaccion) explains why a heated room warms more and more slowly and then stops. Its only source is a [one-page handout](examples/calefaccion/handout.md) with a wrong sign in its main equation, put there on purpose. The agents found it, checked it with a calculation, and taught the right version.
+The [demo](examples/heating) explains why a heated room warms more and more slowly and then stops. The only material it was given is a [one-page handout](examples/heating/handout.md) with a wrong sign in its main equation, put there on purpose. The agents found it, checked it with a calculation, and taught the right version. There's [another demo in Spanish](examples/calefaccion), on the same topic.
 
 ## Get started
 
@@ -32,10 +32,10 @@ If the material has a mistake, the video teaches the correct version and the age
 
 ## What to expect
 
-- **It uses a lot of tokens.** In the one-minute demo, one animator and two picture reviewers used about 600,000 between them, and there were several more agents.
+- **It uses a lot of tokens.** In the Spanish demo, which lasts 74 seconds, one animator and two picture reviewers used about 600,000 between them, and there were several more agents.
 - **The Gemini voice allows 10 free requests a day.** Each scene takes one, so a ten-minute video fits in a day. If you run out, `--voice edge` lets you keep working on a draft.
 - **Your material goes to the AI service your agent uses**, and the narration goes to Google or Microsoft to make the voice.
-- **The longest video made so far is the 74-second demo.**
+- **The longest videos made so far are about nine minutes long.**
 - **The agent can get things wrong.** The reviews catch a lot, but don't use a video as your only source.
 
 ## Requirements
@@ -99,7 +99,7 @@ These files go in `~/.config/tiza/` and apply to all your videos. They're all op
 
 | File | What it's for |
 |---|---|
-| `tiza.toml` | Change a [setting](src/tiza/defaults.toml), such as the voice or the video encoder |
+| `tiza.toml` | Change a [setting](src/tiza/defaults.toml), such as the video encoder, or a [language's voice](src/tiza/skill/languages) |
 | `en.md`, `es.md` | Your corrections to how the narration sounds in that language. The agent adds them when you correct a sentence |
 | `roles.md` | Commands that run a role, such as the writer, on another model |
 

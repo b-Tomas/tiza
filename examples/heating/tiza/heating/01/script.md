@@ -18,8 +18,8 @@ Then the difference grows and more heat escapes, but what comes in doesn't chang
 - «the difference grows and more heat escapes» → `diff_grows`: as the room warms, the point starts moving up the curve from 0 h, the vertical temperature difference arrow from 10 °C lengthens, the wall loss arrow grows, the warming arrow shrinks, and the slope tilts flatter
 - «Less is left for the room» → `one_hour`: the point pauses at 1 h and 17.6 °C, keeping the 1200 W heater arrow in view split into 759 W lost through the walls and 441 W left to warm the room
 
-How much heat must escape every second for the temperature to stop rising?
-- «for the temperature to stop rising» → `question_prompt`: a question mark replaces the wall loss value while the 1200 W heater arrow stays visible and the curve stops before flattening out
+How much heat must escape every second for the temperature to stay the same?
+- «for the temperature to stay the same» → `question_prompt`: a question mark replaces the wall loss value while the 1200 W heater arrow stays visible and the curve stops before flattening out
 - pause 3 → `think`: the room with the 1200 W heater arrow, the question mark on the wall loss arrow, and the unfinished curve stay on screen
 Sources: handout p.1; calculated; external https://openstax.org/books/calculus-volume-2/pages/4-3-separable-equations
 
@@ -35,7 +35,7 @@ In an equation, we take the heat coming in, subtract the heat lost, and what's l
 - «what's left warms the room» → `term_warm`: C appears next to the room with a small label "thermal capacity", and C dT/dt = appears together as one group on the left with the label "heat warming the room" to complete C dT/dt = q - (T - T_o)/R
 - «the faster the temperature rises» → `term_slope`: dT/dt is highlighted alongside the slope of the temperature curve, steep where more heat is left and flatter where less is left
 
-The heater keeps giving the same heat, but what's left for the room drops to zero, so the temperature stops rising.
-- «drops to zero» → `eq_zero`: the clock keeps going past 8 h, where the room reads 22.0 °C, q and (T - T_o)/R both read 1200 W, their difference q - (T - T_o)/R goes to 0 W, C dT/dt becomes zero, and the curve's slope dT/dt is flat
+The heater keeps giving the same heat, but when nothing is left for the room, the temperature stops rising.
+- «nothing is left for the room» → `eq_zero`: the clock keeps going past 8 h, where the room reads 22.0 °C, q and (T - T_o)/R both read 1200 W, their difference q - (T - T_o)/R goes to 0 W, C dT/dt becomes zero, and the curve's slope dT/dt is flat
 - pause 3 → `final_state`: past 8 h, the room at 22.0 °C stays on screen with the two equal 1200 W arrows for heat coming in and heat lost side by side, and the equation C dT/dt = q - (T - T_o)/R below
 Sources: handout p.1; calculated
