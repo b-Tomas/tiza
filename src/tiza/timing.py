@@ -65,20 +65,20 @@ def build_timeline(folder: Path, scene: Scene, clips: list[Clip]) -> Timeline:
     return timeline
 
 
-def locate(audio: Path, words: list[str]) -> list[float | None]:
+def locate(audio: Path, words: list[str], language: str) -> list[float | None]:
     """Find when each known word starts. None for the ones that can't be matched."""
     model, no_digits = _model()
     segments, _ = model.transcribe(
-        decode(audio, 16000), language="es", word_timestamps=True, suppress_tokens=no_digits
+        decode(audio, 16000), language=language, word_timestamps=True, suppress_tokens=no_digits
     )
-    return match_words(words, [(w.word, w.start + BIAS_S) for s in segments for w in s.words])
+    return match_words(words, [(w.word, w.start + BIAS_S) for s in segments for w in s.words], language)
 
 
-def match_words(words: list[str], heard: list[tuple[str, float]]) -> list[float | None]:
+def match_words(words: list[str], heard: list[tuple[str, float]], language: str) -> list[float | None]:
     """Give each script word the time of the same word in what was heard."""
     # Numbers can be digits on one side and not on the other, so both use number words.
-    spoken = [(i, s) for i, w in enumerate(words) for s in _spoken(w)]
-    sounds = [(s, start) for text, start in heard for s in _spoken(text)]
+    spoken = [(i, s) for i, w in enumerate(words) for s in _spoken(w, language)]
+    sounds = [(s, start) for text, start in heard for s in _spoken(text, language)]
     starts: list[float | None] = [None] * len(words)
     match = SequenceMatcher(None, [s for _, s in spoken], [s for s, _ in sounds], autojunk=False)
     for a, b, size in match.get_matching_blocks():
@@ -109,12 +109,13 @@ def _model():
     return model, [-1, *digits]
 
 
-def _spoken(word: str) -> list[str]:
+def _spoken(word: str, language: str) -> list[str]:
+    """The words that get said. "twenty-two" is two of them, and "22" too."""
     from num2words import num2words
 
-    parts = re.findall(r"\d+|\D+", word)
-    text = " ".join(num2words(int(p), lang="es") if p.isdigit() else p for p in parts)
-    return [p for w in text.split() if (p := _plain(w))]
+    parts = re.findall(r"\d+|[^\d-]+", word)
+    text = " ".join(num2words(int(p), lang=language) if p.isdigit() else p for p in parts)
+    return [p for w in re.split(r"[\s-]+", text) if (p := _plain(w))]
 
 
 def _plain(word: str) -> str:

@@ -53,8 +53,8 @@ class Edge:
 
     EARLY_S = 0.1  # its word times come this much before the sound; measured on 42 words after a silence
 
-    def __init__(self, voice: str):
-        self.voice = voice
+    def __init__(self, voice: str, language: str):
+        self.voice, self.language = voice, language
 
     def settings(self) -> dict:
         return {"source": "edge", "voice": self.voice}
@@ -63,17 +63,20 @@ class Edge:
         import aiohttp
         import edge_tts
 
-        heard = []
-        try:
-            with out_wav.open("wb") as f:  # it's MP3, which ffmpeg recognizes whatever the name
-                for chunk in edge_tts.Communicate(text, self.voice, boundary="WordBoundary").stream_sync():
-                    if chunk["type"] == "audio":
-                        f.write(chunk["data"])
-                    else:
-                        heard.append((chunk["text"], chunk["offset"] / 1e7 + self.EARLY_S))
-        except (edge_tts.exceptions.EdgeTTSException, aiohttp.ClientError, OSError) as e:
-            raise UserError(f"Microsoft's voice service failed: {e!r}. It's unofficial, so it can stop working") from None
-        return match_words(text.split(), heard)
+        for wait in (1, 2, 4, None):  # it often cuts the connection, and trying again works
+            heard = []
+            try:
+                with out_wav.open("wb") as f:  # it's MP3, which ffmpeg recognizes whatever the name
+                    for chunk in edge_tts.Communicate(text, self.voice, boundary="WordBoundary").stream_sync():
+                        if chunk["type"] == "audio":
+                            f.write(chunk["data"])
+                        else:
+                            heard.append((chunk["text"], chunk["offset"] / 1e7 + self.EARLY_S))
+                return match_words(text.split(), heard, self.language)
+            except (edge_tts.exceptions.EdgeTTSException, aiohttp.ClientError, OSError) as e:
+                if wait is None:
+                    raise UserError(f"Microsoft's voice service failed: {e!r}. It's unofficial, so it can stop working") from None
+                time.sleep(wait)
 
 
 class Gemini:
@@ -141,26 +144,26 @@ class Gemini:
             failures += 1
 
 
-def get_source(settings: dict, name: str | None = None) -> VoiceSource:
-    """The voice called `name`, or the one in the settings."""
-    voice = settings["voice"]
-    name = name or voice["source"]
+def get_source(settings: dict, language: str, name: str | None = None) -> VoiceSource:
+    """The language's voice from the source called `name`, or from the one in the settings."""
+    voices = settings[language]
+    name = name or settings["voice"]["source"]
     if name == "silent":
         return Silent()
     if name == "edge":
-        return Edge(voice["edge_voice"])
+        return Edge(voices["edge"], language)
     if name == "gemini":
-        return Gemini(voice["model"], voice["voice"], load_env().get("GEMINI_API_KEY", "").strip())
+        return Gemini(settings["voice"]["model"], voices["gemini"], load_env().get("GEMINI_API_KEY", "").strip())
     raise UserError(f"tiza.toml: unknown voice source '{name}'; use gemini, edge or silent")
 
 
 def voice_video(folder: Path, scenes: list[Scene], source: VoiceSource) -> list[Timeline]:
     """Generate the voice that's missing, and place every moment in time."""
-    blocks = [b for s in scenes for b in s.blocks]
+    blocks = [(b, s.language) for s in scenes for b in s.blocks]
     clips = []
-    for block in blocks:
+    for block, language in blocks:
         try:
-            clips.append(voice_block(folder, block, source))
+            clips.append(voice_block(folder, block, source, language))
         except UserError as e:
             left = f"{len(blocks) - len(clips)} of {len(blocks)} blocks left; the finished ones are kept"
             raise UserError(f"{e}\n{left}") from None
@@ -168,7 +171,7 @@ def voice_video(folder: Path, scenes: list[Scene], source: VoiceSource) -> list[
     return [build_timeline(folder, s, [next(remaining) for _ in s.blocks]) for s in scenes]
 
 
-def voice_block(folder: Path, block: Block, source: VoiceSource) -> Clip:
+def voice_block(folder: Path, block: Block, source: VoiceSource, language: str) -> Clip:
     key = json.dumps([block.text, source.settings()], sort_keys=True)
     base = folder / "voice" / hashlib.sha256(key.encode()).hexdigest()[:16]
     audio, times = base.with_suffix(".opus"), base.with_suffix(".json")
@@ -183,7 +186,7 @@ def voice_block(folder: Path, block: Block, source: VoiceSource) -> Clip:
             wav.unlink()
             part.rename(audio)
         # The audio is already saved here: if this fails, it won't be requested again.
-        words = words or locate(audio, block.words)
+        words = words or locate(audio, block.words, language)
         part = base.with_suffix(".tmp.json")
         part.write_text(json.dumps({"duration": len(decode(audio, RATE)) / RATE, "words": words}))
         part.rename(times)

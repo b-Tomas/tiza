@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import pytest
 
 from tiza import voice
-from tiza.project import UserError
+from tiza.project import UserError, load_settings
 from tiza.script import parse_script
 from tiza.voice import Gemini, get_source, voice_video
 
@@ -62,7 +62,7 @@ def server(monkeypatch):
     server.replies, server.requests, server.waits = [], [], []
     server.source = Gemini("model-x", "voice-x", KEY, f"http://127.0.0.1:{server.server_port}")
     monkeypatch.setattr(voice.time, "sleep", server.waits.append)
-    monkeypatch.setattr(voice, "locate", lambda audio, words: [0.0] * len(words))
+    monkeypatch.setattr(voice, "locate", lambda audio, words, language: [0.0] * len(words))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield server
     server.shutdown()
@@ -147,12 +147,13 @@ def test_error_messages_never_contain_the_key(server, scenes, tmp_path, code):
 
 def test_key_with_a_stray_line_ending_is_cleaned(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", KEY + "\r\n")
-    settings = {"voice": {"source": "gemini", "model": "m", "voice": "v"}}
-    assert get_source(settings).key == KEY
+    assert get_source(load_settings(), "es").key == KEY
 
 
 def test_key_is_only_needed_for_voice_that_is_missing(server, scenes, tmp_path):
-    keyless = get_source({"voice": {"source": "gemini", "model": "model-x", "voice": "voice-x"}})
+    settings = load_settings()
+    settings["voice"]["model"], settings["es"]["gemini"] = "model-x", "voice-x"
+    keyless = get_source(settings, "es")
     with pytest.raises(UserError, match="GEMINI_API_KEY.*\\.env"):
         voice_video(tmp_path, scenes, keyless)
     voice_video(tmp_path, scenes, server.source)

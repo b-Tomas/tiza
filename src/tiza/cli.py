@@ -19,7 +19,7 @@ def check(args: argparse.Namespace) -> None:
 
 def voice(args: argparse.Namespace) -> None:
     scenes = parse_script(args.folder / "script.md")
-    for timeline in voice_video(args.folder, scenes, get_source(load_settings(), args.voice)):
+    for timeline in voice_video(args.folder, scenes, get_source(load_settings(), scenes[0].language, args.voice)):
         print(f"scene {timeline.scene}: {timeline.duration:.1f} s")
         for name, seconds in timeline.moments.items():
             print(f"  {seconds:6.2f}  {name}")

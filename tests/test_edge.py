@@ -4,11 +4,9 @@ import wave
 import edge_tts
 import pytest
 
-from tiza import cli, render
-from tiza.project import UserError
+from tiza import cli, render, voice
+from tiza.project import UserError, load_settings
 from tiza.voice import Edge, get_source
-
-SETTINGS = {"voice": {"source": "gemini", "model": "m", "voice": "v", "edge_voice": "es-AR-ElenaNeural"}}
 
 
 @pytest.fixture
@@ -18,7 +16,9 @@ def service(monkeypatch):
     class Service:
         words = [("Son", 0.1), ("30 grados", 0.4), ("y", 1.0), ("después", 1.2), ("baja", 1.6)]
         error = None
+        cuts = 0  # how many times it stops after the first word
         asked = []
+        waits = []
 
     def reply(self):
         if Service.error:
@@ -30,6 +30,9 @@ def service(monkeypatch):
         yield {"type": "audio", "data": data.getvalue()}
         for text, start in Service.words:
             yield {"type": "WordBoundary", "text": text, "offset": start * 1e7, "duration": 1e6}
+            if Service.cuts:
+                Service.cuts -= 1
+                raise edge_tts.exceptions.WebSocketError("cut")
 
     def start(self, text, voice, *, boundary):
         assert boundary == "WordBoundary"
@@ -37,12 +40,12 @@ def service(monkeypatch):
 
     monkeypatch.setattr(edge_tts.Communicate, "__init__", start)
     monkeypatch.setattr(edge_tts.Communicate, "stream_sync", reply)
-    Service.asked = []
+    monkeypatch.setattr(voice.time, "sleep", Service.waits.append)
     return Service
 
 
 def test_words_get_the_times_that_come_with_the_audio(service, tmp_path):
-    starts = Edge("x").synthesize("Son 30 grados,\n\ny «después» baja.", tmp_path / "a.wav")
+    starts = Edge("x", "es").synthesize("Son 30 grados,\n\ny «después» baja.", tmp_path / "a.wav")
     # Words said as one, like a number and its unit, share a time.
     assert [round(s - Edge.EARLY_S, 2) for s in starts] == [0.1, 0.4, 0.4, 1.0, 1.2, 1.6]
     assert (tmp_path / "a.wav").stat().st_size > 48000
@@ -52,14 +55,24 @@ def test_words_get_the_times_that_come_with_the_audio(service, tmp_path):
 def test_service_that_fails_is_a_clear_error(service, tmp_path, error):
     service.error = error
     with pytest.raises(UserError, match="Microsoft"):
-        Edge("x").synthesize("Hola.", tmp_path / "a.wav")
+        Edge("x", "es").synthesize("Hola.", tmp_path / "a.wav")
+    assert service.waits == [1, 2, 4]
+
+
+def test_a_cut_connection_is_tried_again_from_the_start(service, tmp_path):
+    text = "Son 30 grados y después baja."
+    whole = Edge("x", "es").synthesize(text, tmp_path / "whole.wav")
+    service.cuts = 2
+    assert Edge("x", "es").synthesize(text, tmp_path / "cut.wav") == whole
+    assert (tmp_path / "cut.wav").read_bytes() == (tmp_path / "whole.wav").read_bytes()
+    assert service.waits == [1, 2] and len(service.asked) == 4
 
 
 def test_a_voice_can_be_chosen_for_one_command():
-    assert get_source(SETTINGS).settings()["source"] == "gemini"
-    assert get_source(SETTINGS, "edge").settings() == {"source": "edge", "voice": "es-AR-ElenaNeural"}
+    assert get_source(load_settings(), "es").settings()["source"] == "gemini"
+    assert get_source(load_settings(), "es", "edge").settings() == {"source": "edge", "voice": "es-AR-TomasNeural"}
     with pytest.raises(UserError, match="gemini, edge or silent"):
-        get_source({"voice": {**SETTINGS["voice"], "source": "azure"}})
+        get_source(load_settings(), "es", "azure")
 
 
 def test_voice_command_uses_edge_without_a_key(service, tmp_path, capsys):

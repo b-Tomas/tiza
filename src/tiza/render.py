@@ -34,7 +34,7 @@ def render(folder: Path, final: bool = False, voice: str | None = None) -> Resul
     settings = load_settings()
     scenes = parse_script(folder / "script.md")
     files = _scene_files(folder, scenes)
-    source = get_source(settings, voice)
+    source = get_source(settings, scenes[0].language, voice)
     silent = isinstance(source, Silent)
     timelines = voice_video(folder, scenes, source)
     height, fps = FINAL if final else DRAFT
@@ -63,7 +63,7 @@ def render(folder: Path, final: bool = False, voice: str | None = None) -> Resul
     drawn = [clip for clip, _ in results]
     if not final:
         _save_frames(folder / "build/frames", drawn, timelines)
-    name = f"{folder.parent.name}-{folder.name}{'' if final else '-borrador'}{'-mudo' if silent else ''}.mp4"
+    name = f"{folder.parent.name}-{folder.name}{'' if final else '-draft'}{'-silent' if silent else ''}.mp4"
     (folder / "output").mkdir(exist_ok=True)
     return Result(_join(folder, drawn, timelines, fps, folder / "output" / name, silent), problems)
 

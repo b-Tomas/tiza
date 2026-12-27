@@ -49,7 +49,7 @@ BOTH = ["s01_perdidas", "s02_lazo_abierto"]
 
 def test_unchanged_video_draws_nothing(video):
     assert video.render() == BOTH
-    assert video.result.path.name == "calor-01-borrador-mudo.mp4" and video.result.path.exists()
+    assert video.result.path.name == "calor-01-draft-silent.mp4" and video.result.path.exists()
     assert video.render() == []
 
 
@@ -101,7 +101,7 @@ def test_final_refuses_while_a_scene_has_problems(video):
     assert video.result.problems == ["scene 01: `a` is 0.5 s late"]
     with pytest.raises(UserError, match="scene 01: `a` is 0.5 s late"):
         video.render(final=True)
-    assert not list((video.path / "output").glob("calor-01-mudo.mp4"))
+    assert not list((video.path / "output").glob("calor-01-silent.mp4"))
 
 
 def test_missing_scene_files_are_all_named_before_any_work(video):
@@ -142,8 +142,8 @@ def test_sample_end_to_end_silent(tmp_path, capsys):
     folder = tmp_path / "calor" / "01"
     shutil.copytree(SAMPLE, folder)
     assert cli.main(["render", str(folder), "--silent"]) == 0
-    assert "calor-01-borrador-mudo.mp4" in capsys.readouterr().out
-    s = streams(folder / "output/calor-01-borrador-mudo.mp4")
+    assert "calor-01-draft-silent.mp4" in capsys.readouterr().out
+    s = streams(folder / "output/calor-01-draft-silent.mp4")
     assert abs(float(s["video"]["duration"]) - float(s["audio"]["duration"])) <= 1 / 15
     expected = sum(json.loads((folder / f"build/s0{n}.json").read_text())["duration"] for n in (1, 2))
     assert int(s["video"]["nb_frames"]) / 15 == pytest.approx(expected, abs=2 / 15)
