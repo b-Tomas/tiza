@@ -10,7 +10,7 @@ Things that are off screen don't follow the clock: call `.update()` on them befo
 White (INK) is the heat coming in. Blue (SECOND) is the heat that is lost and the temperature
 difference that causes it. Yellow (ACCENT) is the heat left to warm the room and the slope of the
 curve. The three heat arrows share one scale: their thickness is the heat they carry. The exception
-is under about 150 W, where they would be too thin to see: they keep a minimum thickness, which isn't
+is under about 150 W, where they would be too thin to see: they get thinner more slowly, which isn't
 to scale, and at 0 W nothing is left of them. The loss arrow at 1200 W is a copy of the arrow coming in.
 
 With the camera at the origin everything fits and nothing has to move: below y = -2.5 there is a
@@ -24,7 +24,7 @@ import calculations as calc
 
 HOURS = 10  # where the chart's time axis ends
 THICK = 0.5  # how thick an arrow of 1200 W is
-THIN = 0.06  # how thick the smallest arrow that can still be seen is
+THIN = 0.06  # arrows thinner than this aren't to scale, so they can still be seen
 
 
 def number(value, unit):
@@ -33,10 +33,11 @@ def number(value, unit):
 
 
 def thickness(watts):
-    """To scale, but never thinner than THIN until the last few watts, where it goes down to nothing."""
+    """To scale down to THIN. Below that it keeps getting thinner, but more slowly, so 8 W is still a fine line."""
     if watts < 0.5:  # it reads 0 W
         return 0
-    return max(THICK * watts / calc.HEATER, THIN * smooth(min(1, (watts - 0.5) / 4.5)))
+    scaled = THICK * watts / calc.HEATER
+    return scaled if scaled > THIN else THIN * (scaled / THIN) ** 0.3
 
 
 def head(width):

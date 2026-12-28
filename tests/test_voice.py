@@ -95,7 +95,7 @@ def test_each_language_has_its_voice(config):
         return get_source(load_settings(), language, name).settings()["voice"]
 
     assert (voice("es"), voice("es", "edge")) == ("es-419-advisor-10", "es-AR-TomasNeural")
-    assert voice("en", "edge") == "en-US-AndrewNeural" and voice("en") not in ("", voice("es"))
+    assert (voice("en"), voice("en", "edge")) == ("es-419-advisor-10", "en-US-AndrewNeural")
     (config / "tiza.toml").write_text('[en]\nedge = "en-GB-OliverNeural"\n')
     assert (voice("en", "edge"), voice("es", "edge")) == ("en-GB-OliverNeural", "es-AR-TomasNeural")
 

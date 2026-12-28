@@ -80,7 +80,7 @@ guide lists what sounds translated in that language.
 # languages/en/language.toml
 gemini = "..."                  # chosen by listening, see below
 edge = "en-US-AndrewNeural"
-words_per_minute = 180          # measured with the Gemini voice
+words_per_minute = 166          # measured with the Gemini voice
 ```
 
 The user changes a voice in their `tiza.toml`, under the language's code. This replaces

@@ -56,7 +56,7 @@ class WhereItStops(VideoScene):
         self.wait(0.9)
         self.play(same.animate.next_to(goal, DOWN, buff=0.06).align_to(goal, RIGHT).shift(RIGHT * 0.2).set_color(INK), FadeOut(lost), FadeIn(room.loss.update(), room.loss_text, room.warming.update(),
                   room.warming_text.update(), chart.gap.update()), run_time=0.5)
-        self.play(clock.animate.set_value(3), FadeOut(dashes, same, rate_func=squish_rate_func(smooth, 0.25, 0.5)), run_time=self.remaining())
+        self.play(clock.animate.set_value(3), FadeOut(dashes, same, rate_func=squish_rate_func(smooth, 0.7, 0.95)), run_time=self.remaining())
 
         # Both temperatures get their name and their letter. The inside one moves down a little to make room.
         down = ValueTracker(0)
@@ -74,7 +74,7 @@ class WhereItStops(VideoScene):
         first, then = squish_rate_func(smooth, 0, 0.5), squish_rate_func(smooth, 0.5, 0.9)
         self.show("almost_equal", clock.animate.set_value(5), down.animate(rate_func=first).set_value(0.22),
                   room.outside[:7].animate(rate_func=first).move_to(outside[:7]), room.outside[7:].animate(rate_func=first).move_to(value),
-                  FadeIn(inside, outside[7:], letter, rate_func=then), t=1.8)
+                  FadeIn(inside, outside[7:], letter, chart.limit, rate_func=then), t=1.8)
         self.play(Flash(chart.dot, color=ACCENT, flash_radius=0.25), run_time=0.8)
 
         boxes = pair(room)
