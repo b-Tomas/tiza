@@ -4,8 +4,7 @@ Tiza turns your course material into a short narrated, animated video that expla
 
 **The videos can be in English or Spanish.** Your material can be in another language. Adding a language takes [a folder with three files](AGENTS.md#working-on-the-code), mostly about how a good explanation sounds in it.
 
-<!-- demo video: drag heating-01.mp4 here in GitHub's web editor, and delete the image below -->
-![The end of the demo video: a heated room, its temperature curve, and the equation that explains why it stops warming](docs/demo.png)
+https://github.com/user-attachments/assets/f2d207bd-7699-4cbc-8ec6-ebc86244fe22
 
 The [demo](examples/heating) explains why a heated room warms more and more slowly and then stops. The only material it was given is a [one-page handout](examples/heating/handout.md) with a wrong sign in its main equation, put there on purpose. The agents found it, checked it with a calculation, and taught the right version. There's [another demo in Spanish](examples/calefaccion), on the same topic.
 
